@@ -110,8 +110,7 @@ BDEPEND="
 
 pkg_pretend() {
 	if use kernel_linux; then
-		linux_config_exists || die "No suitable kernel configuration could be found"
-		CONFIG_EXTRA="~MTD_SPI_NOR"
+		CONFIG_CHECK="~MTD_SPI_NOR"
 		check_extra_config
 	fi
 }
