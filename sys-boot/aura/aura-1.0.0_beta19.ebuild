@@ -30,6 +30,8 @@ declare -A GIT_CRATES=(
 )
 
 RUST_MIN_VER="1.99.0"
+# aura is a bare-metal image: it needs the aarch64-unknown-none-softfloat std.
+RUST_REQ_USE="rust_sysroots_aarch64_unknown_none"
 
 inherit cargo
 
@@ -50,10 +52,7 @@ SLOT="0"
 KEYWORDS="~arm64"
 RESTRICT="strip"
 
-# Needs dev-lang/rust built with the aarch64-unknown-none-softfloat target;
-# rust-bin does not ship it.
 BDEPEND="
-	dev-lang/rust
 	llvm-core/clang
 	llvm-core/lld
 	llvm-core/llvm
@@ -71,8 +70,7 @@ src_prepare() {
 	local target="$(rustc --print sysroot)/lib/rustlib/aarch64-unknown-none-softfloat"
 	if [[ ! -d ${target} ]]; then
 		eerror "The aarch64-unknown-none-softfloat Rust target is not installed."
-		eerror "Rebuild dev-lang/rust with it, for example in make.conf:"
-		eerror '  RUST_CROSS_TARGETS="AArch64:aarch64-unknown-none-softfloat:aarch64-unknown-linux-gnu"'
+		eerror "Enable RUST_SYSROOTS=\"aarch64_unknown_none\" for dev-lang/rust or rust-bin."
 		die "missing Rust target aarch64-unknown-none-softfloat"
 	fi
 
