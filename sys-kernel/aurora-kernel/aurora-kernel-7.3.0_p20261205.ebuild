@@ -44,6 +44,8 @@ S="${WORKDIR}/linux-${AURORA_COMMIT}"
 LICENSE="GPL-2"
 SLOT="${PV}"
 KEYWORDS="~arm64"
+# kernel-build_src_install reads it: keep vmlinux with debug info.
+IUSE="debug"
 # The kernel's Rust bindings need bindgen with Aurora's two layout repairs
 # (tools/aurora-bindgen/patches); unpatched output fails the layout assertions.
 BDEPEND="
