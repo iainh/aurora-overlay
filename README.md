@@ -23,7 +23,18 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-apps/aurora-sep`, `aurora-touchid-rearm`, `aurora-xart`, `sys-auth/aurora-fido` | Secure Enclave userspace, Touch ID re-arm, xART tools and FIDO; LUKS and SSH security keys by USE flag. |
 | `sys-apps/aurora-meta` | The boot chain, GRUB and linux-firmware; USE `+mesa +audio +upower bless touchid` for the rest. |
 
-Requirements: a merged-usr systemd profile (`default/linux/arm64/23.0/.../systemd`), `ACCEPT_KEYWORDS="~arm64"`, `dev-lang/rust` with the `aarch64-unknown-none-softfloat` target, and installkernel with `dracut grub`. The [gentoo-aurora](../gentoo-aurora) repository has the Portage configuration and the install procedure.
+Requirements: a merged-usr systemd profile (`default/linux/arm64/23.0/.../systemd`), `ACCEPT_KEYWORDS="~arm64"`, `dev-lang/rust` with the `aarch64-unknown-none-softfloat` target, and installkernel with `dracut grub`. The [gentoo-aurora](https://github.com/iainh/gentoo-aurora) repository has the Portage configuration and the install procedure.
+
+To add the overlay to an existing Gentoo system, put this in `/etc/portage/repos.conf/aurora.conf` and run `emaint sync -r aurora`:
+
+```ini
+[aurora]
+location = /var/db/repos/aurora
+sync-type = git
+sync-uri = https://github.com/iainh/aurora-overlay.git
+auto-sync = yes
+priority = 100
+```
 
 The forks of ::gentoo packages (mesa, mesa_clc, pipewire, lsp-plugins, alsa-utils, upower, libfprint, fprintd) need the ::gentoo copies masked; gentoo-aurora's `portage/package.mask/aurora` does that.
 
