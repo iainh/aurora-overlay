@@ -39,6 +39,9 @@ QA_PREBUILT="usr/lib/asahi-boot/u-boot-nodtb.bin"
 src_configure() {
 	tc-export_build_env
 	emake HOSTCC="$(tc-getBUILD_CC)" CC="$(tc-getCC)" apple_m1_defconfig
+	# mkeficapsule is not installed, and it needs gnutls built with pkcs11.
+	sed -i 's/^CONFIG_TOOLS_MKEFICAPSULE=y$/# CONFIG_TOOLS_MKEFICAPSULE is not set/' .config || die
+	emake HOSTCC="$(tc-getBUILD_CC)" CC="$(tc-getCC)" olddefconfig
 }
 
 src_compile() {
