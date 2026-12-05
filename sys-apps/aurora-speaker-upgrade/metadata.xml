@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's boot-time speaker upgrade: fetches the Mac's own speaker tuning from the pinned macOS restore image and moves the speakers to speakerguardd v2 when it passes the silent self-check.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/speakerguardd</remote-id>
+	</upstream>
+</pkgmetadata>

@@ -1,0 +1,5 @@
+# speakerguardd v2, the speaker protection of every Aurora install (alarm-aurora
+# ships these enabled). Each unit's gate decides whether it runs on this Mac.
+enable speakerguardd-v2.service
+enable speakerguardd-v2-seat.path
+enable speakerguardd-v2-sleep.service

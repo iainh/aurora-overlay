@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's fork of asahi-nvram: the aurora-bless startup disk selector and the NVRAM tools built on it, with Neo NVRAM support. Replaces asahi-bless, asahi-nvram and asahi-btsync, and keeps their command names as symlinks.
+	</longdescription>
+	<use>
+		<flag name="bless">Install aurora-bless, which selects the startup volume (replaces <pkg>sys-apps/asahi-bless</pkg>)</flag>
+		<flag name="bluetooth">Install aurora-btsync and its systemd units and udev rule, which copy the Bluetooth pairings made in macOS to <pkg>net-wireless/bluez</pkg> (replaces <pkg>net-misc/asahi-btsync</pkg>)</flag>
+		<flag name="nvram">Install aurora-nvram, which reads and writes NVRAM variables (replaces <pkg>sys-apps/asahi-nvram</pkg>)</flag>
+		<flag name="panel-nits">Install aurora-panel-nits and its systemd units and udev rule, which share the built-in panel brightness with the boot loader through the NVRAM variable backlight-nits instead of systemd-backlight's saved level</flag>
+		<flag name="wifi">Install aurora-wifisync and its systemd unit and udev rule, which add the Wi-Fi networks saved in macOS to <pkg>net-misc/networkmanager</pkg></flag>
+	</use>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-bless</remote-id>
+	</upstream>
+</pkgmetadata>

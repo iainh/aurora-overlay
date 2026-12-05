@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		fprintd 1.94.5 with Aurora's patches for the Secure Enclave reader: durable delete, lockout and password fallback, and no garbage collection of enclave prints when storage is full.
+	</longdescription>
+	<upstream>
+		<remote-id type="freedesktop-gitlab">libfprint/fprintd</remote-id>
+		<remote-id type="github">aurora-silicon/aurora-sep-userspace</remote-id>
+		<bugs-to>https://gitlab.freedesktop.org/libfprint/fprintd/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

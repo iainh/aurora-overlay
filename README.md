@@ -12,15 +12,26 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-boot/aura` | Aurora's m1n1 fork: the ESP Stage 2 build and the monitor-free marker. |
 | `sys-boot/u-boot-aurora` | Aurora's U-Boot (`aurora-wip`). |
 | `sys-apps/aurora-scripts` | Aurora's trial-then-commit `update-m1n1`, its systemd commit and guard units, the dracut modules (vendor firmware, USB4, display, early KMS, peripherals), `aurora-harden-grub` and installkernel hooks. |
-| `sys-apps/aurora-meta` | Pulls in all of the above, GRUB and linux-firmware. |
+| `media-libs/mesa`, `dev-util/mesa_clc` (`26.3.0_pre20261204`) | Aurora's Mesa fork (Gallium asahi, Vulkan Honeykrisp), pinned to match the kernel's DRM UAPI. |
+| `media-video/pipewire` (`-r100`) | PipeWire 1.6.11 with Aurora's 13 patches (`pipewire-speaker-graph` level 2). |
+| `media-sound/speakerguardd` | speakerguardd v2: speaker protection as LV2 plugins in PipeWire's filter graph. |
+| `media-libs/aurora-audio`, `alsa-ucm-conf-aurora`, `bankstown-lv2`, `triforce-lv2`, `lsp-plugins` (`-r100`) | Aurora's audio configuration (microphones; no speaker graphs), UCM profiles and DSP plugins. |
+| `media-sound/alsa-utils` (`-r100`), `sys-apps/aurora-speaker-upgrade`, `app-arch/lzfse` | alsactl that skips locked controls, and the speaker stack upgrade tool. |
+| `sys-power/upower` (`1.91.5_p1`) | Aurora's UPower: charge limit and macsmc-battery estimates. |
+| `sys-apps/aurora-bless` | Startup disk selection; NVRAM, Bluetooth, Wi-Fi sync and panel brightness by USE flag. |
+| `sys-auth/libfprint` (`1.94.100`), `sys-auth/fprintd` (`-r100`) | Fingerprint stack with Aurora's Secure Enclave Touch ID driver. |
+| `sys-apps/aurora-sep`, `aurora-touchid-rearm`, `aurora-xart`, `sys-auth/aurora-fido` | Secure Enclave userspace, Touch ID re-arm, xART tools and FIDO; LUKS and SSH security keys by USE flag. |
+| `sys-apps/aurora-meta` | The boot chain, GRUB and linux-firmware; USE `+mesa +audio +upower bless touchid` for the rest. |
 
 Requirements: a merged-usr systemd profile (`default/linux/arm64/23.0/.../systemd`), `ACCEPT_KEYWORDS="~arm64"`, `dev-lang/rust` with the `aarch64-unknown-none-softfloat` target, and installkernel with `dracut grub`. The [gentoo-aurora](../gentoo-aurora) repository has the Portage configuration and the install procedure.
 
-Not packaged yet: Aurora's Mesa, PipeWire patches and speakerguardd (audio), upower, aurora-bless, Touch ID.
+The forks of ::gentoo packages (mesa, mesa_clc, pipewire, lsp-plugins, alsa-utils, upower, libfprint, fprintd) need the ::gentoo copies masked; gentoo-aurora's `portage/package.mask/aurora` does that.
+
+Not packaged: Aurora's desktop forks (kwin, mutter, NetworkManager, iwd, plymouth and others), camera-denoise, kbd-light, avd-fw and VA-API, FEX.
 
 ## Status
 
-Nothing here has been built or booted on hardware. The ebuilds pass `pkgcheck scan`, and their Manifests are generated from the pinned distfiles.
+Nothing here has been built or booted on hardware. The ebuilds pass `pkgcheck scan`, every patch dry-runs against its pinned source, and the Manifests are generated from the pinned distfiles.
 
 ## Bumping
 

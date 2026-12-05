@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		speakerguardd 1.0 (v2): in-graph speaker protection for Apple Silicon Macs, compiled from the Mac's own Apple tuning. It ships the supervisor that takes the kernel's speaker interlock, the sgv2 LV2 protection plugin for the PipeWire filter-chain, aurora-speaker-tuning, and the gated provisioning, self-check and session units.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/speakerguardd</remote-id>
+	</upstream>
+</pkgmetadata>

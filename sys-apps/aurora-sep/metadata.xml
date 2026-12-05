@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Loads Aurora's apple_sep Secure Enclave driver after the root filesystem is up, brings up Touch ID (calibration setup, readiness, fprintd, logind and suspend drop-ins), repairs a truncated SEP host-state store, and optionally adds SEP-sealed LUKS2 unlock and an OpenSSH security-key provider.
+	</longdescription>
+	<use>
+		<flag name="luks">Unlock LUKS2 volumes with the Secure Enclave: aurora-sep-cryptenroll, aurora-sep-fde, the <pkg>sys-fs/cryptsetup</pkg> token plugin, the PAM module and the dracut module</flag>
+		<flag name="sk">OpenSSH security-key provider (libaurora-sep-sk.so) for ecdsa-sk keys held in the Secure Enclave, usable by members of the sep-key group</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">aurora-silicon/alarm-aurora</remote-id>
+		<remote-id type="github">aurora-silicon/aurora-sep-userspace</remote-id>
+	</upstream>
+</pkgmetadata>

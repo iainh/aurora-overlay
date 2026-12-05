@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		A PAM module and socket-activated helper that re-arm Touch ID after a lockout once the password is accepted, and a boot unit that applies require_password_after_boot.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-sep-userspace</remote-id>
+	</upstream>
+</pkgmetadata>

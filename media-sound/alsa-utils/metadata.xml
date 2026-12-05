@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		alsa-utils 1.2.16 from ::gentoo with Aurora Silicon's alsactl patch: alsactl restore leaves controls another process has locked (speakerguardd's speaker amplifier controls) to their owner.
+	</longdescription>
+	<use>
+		<flag name="bat">install basic audio tester (BAT) util</flag>
+		<flag name="libsamplerate">install utils that use libsamplerate (e.g. alsaloop)</flag>
+		<flag name="ncurses">install utils that use ncurses (e.g. alsamixer)</flag>
+	</use>
+	<upstream>
+		<changelog>https://www.alsa-project.org/wiki/Main_Page_News</changelog>
+		<remote-id type="github">alsa-project/alsa-utils</remote-id>
+		<remote-id type="cpe">cpe:/a:alsa-project:alsa</remote-id>
+		<remote-id type="github">aurora-silicon/alarm-aurora</remote-id>
+	</upstream>
+</pkgmetadata>

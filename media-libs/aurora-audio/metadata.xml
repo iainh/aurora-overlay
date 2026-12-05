@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's asahi-audio fork: PipeWire and WirePlumber microphone DSP graphs, headphone jack and built-in card rules, and speaker PCM scheduling for Apple Silicon Macs. It installs no speaker graph; speakerguardd v2 owns the speakers. Pulls in the whole Aurora speaker stack.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/asahi-audio</remote-id>
+		<remote-id type="github">aurora-silicon/alarm-aurora</remote-id>
+	</upstream>
+</pkgmetadata>

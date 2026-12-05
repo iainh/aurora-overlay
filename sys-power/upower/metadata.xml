@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's fork of UPower: upstream UPower with the Apple Silicon macsmc-battery time reporting, and a one-time migration of a charge limit saved by asahi-scripts' macsmc-battery units to UPower.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/upower</remote-id>
+		<remote-id type="freedesktop-gitlab">upower/upower</remote-id>
+	</upstream>
+</pkgmetadata>

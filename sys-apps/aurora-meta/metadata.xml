@@ -6,6 +6,13 @@
 		<name>Iain H</name>
 	</maintainer>
 	<longdescription>
-		Pulls in the Aurora Silicon boot chain for Gentoo on Apple Silicon Macs: the Aurora kernel, the aura bootloader, Aurora U-Boot, the Stage 2 updater and initramfs integration, GRUB and linux-firmware.
+		Pulls in the Aurora Silicon boot chain for Gentoo on Apple Silicon Macs: the Aurora kernel, the aura bootloader, Aurora U-Boot, the Stage 2 updater and initramfs integration, GRUB and linux-firmware, plus optional graphics, audio, power, startup disk and Touch ID support.
 	</longdescription>
+	<use>
+		<flag name="audio">Install speakerguardd v2 and Aurora's PipeWire and speaker configuration</flag>
+		<flag name="bless">Install <pkg>sys-apps/aurora-bless</pkg> to choose the startup disk from Linux</flag>
+		<flag name="mesa">Install Aurora's Mesa, matched to the kernel's GPU interface</flag>
+		<flag name="touchid">Install the Secure Enclave userspace and Touch ID support</flag>
+		<flag name="upower">Install Aurora's UPower with charge limit support</flag>
+	</use>
 </pkgmetadata>

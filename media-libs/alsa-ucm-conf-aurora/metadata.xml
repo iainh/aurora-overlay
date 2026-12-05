@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's ALSA UCM profiles for Apple Silicon Macs, a fork of alsa-ucm-conf-asahi with the J616s and J700 cards.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/alsa-ucm-conf-asahi</remote-id>
+	</upstream>
+</pkgmetadata>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Touch ID as a FIDO2/U2F security key (uhid device) with keys held in the Secure Enclave, for WebAuthn, OpenSSH and pam_u2f. Installed disabled; aurora-fido enable turns it on.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-sep-userspace</remote-id>
+	</upstream>
+</pkgmetadata>

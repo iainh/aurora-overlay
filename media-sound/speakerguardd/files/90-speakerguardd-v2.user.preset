@@ -1,0 +1,4 @@
+# The seat user's speaker graph and session helper, started with PipeWire
+# (alarm-aurora ships these enabled). Both do nothing for any other user.
+enable speakerguardd-v2-graph.service
+enable speakerguardd-v2-session.service
