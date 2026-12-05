@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Pulls in the Aurora Silicon boot chain for Gentoo on Apple Silicon Macs: the Aurora kernel, the aura bootloader, Aurora U-Boot, the Stage 2 updater and initramfs integration, GRUB and linux-firmware.
+	</longdescription>
+</pkgmetadata>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora's fork of the m1n1 bootloader. Installs the ESP Stage 2 build as /usr/lib/asahi-boot/m1n1.bin and the monitor-free marker, so update-m1n1 writes boot-ctxr.bin on M3 and later Macs.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aura</remote-id>
+	</upstream>
+</pkgmetadata>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's U-Boot for Apple Silicon Macs, installed as /usr/lib/asahi-boot/u-boot-nodtb.bin for update-m1n1.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/u-boot</remote-id>
+	</upstream>
+</pkgmetadata>

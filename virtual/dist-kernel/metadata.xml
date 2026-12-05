@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Virtual for the Aurora Silicon distribution kernel. Mask virtual/dist-kernel::gentoo so module packages build against sys-kernel/aurora-kernel.
+	</longdescription>
+</pkgmetadata>

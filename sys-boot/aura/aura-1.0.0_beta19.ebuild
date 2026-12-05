@@ -1,0 +1,116 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+# Aurora's fork of m1n1. This package builds the ESP Stage 2 only; Stage 1 is
+# enrolled once by the Aurora installer and never changes on a package update.
+# Pinned with sys-kernel/aurora-kernel (alarm-aurora sources.json).
+
+CRATES="
+	bitflags@2.13.0
+	block-buffer@0.10.4
+	cfg-if@1.0.5
+	cpufeatures@0.2.17
+	crypto-common@0.1.7
+	digest@0.10.7
+	ed25519-compact@2.6.1
+	generic-array@0.14.7
+	libc@0.2.191
+	log@0.4.33
+	sha1_smol@1.0.1
+	sha2@0.10.9
+	typenum@1.20.1
+	uuid@1.23.4
+	version_check@0.9.5
+"
+
+declare -A GIT_CRATES=(
+	[fatfs]='https://github.com/aurora-silicon/fatfs;7d505fbfa37a945af5549517f47c1d2e87a8333e;fatfs-%commit%'
+)
+
+RUST_MIN_VER="1.99.0"
+
+inherit cargo
+
+MY_PV=${PV/_beta/b}
+
+DESCRIPTION="Aurora Silicon bootloader for Apple Silicon Macs (m1n1 fork)"
+HOMEPAGE="https://github.com/aurora-silicon/aura"
+SRC_URI="
+	https://github.com/aurora-silicon/aura/archive/refs/tags/v${MY_PV}.tar.gz -> ${P}.tar.gz
+	${CARGO_CRATE_URIS}
+"
+S="${WORKDIR}/${PN}-${MY_PV}"
+
+LICENSE="MIT GPL-2"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 MIT"
+SLOT="0"
+KEYWORDS="~arm64"
+RESTRICT="strip"
+
+# Needs dev-lang/rust built with the aarch64-unknown-none-softfloat target;
+# rust-bin does not ship it.
+BDEPEND="
+	dev-lang/rust
+	llvm-core/clang
+	llvm-core/lld
+	llvm-core/llvm
+"
+RDEPEND="
+	!sys-boot/m1n1
+	!sys-boot/m1n1-bin
+	sys-apps/aurora-scripts
+	sys-boot/u-boot-aurora
+"
+
+QA_PREBUILT="usr/lib/asahi-boot/m1n1.bin"
+
+src_prepare() {
+	local target="$(rustc --print sysroot)/lib/rustlib/aarch64-unknown-none-softfloat"
+	if [[ ! -d ${target} ]]; then
+		eerror "The aarch64-unknown-none-softfloat Rust target is not installed."
+		eerror "Rebuild dev-lang/rust with it, for example in make.conf:"
+		eerror '  RUST_CROSS_TARGETS="AArch64:aarch64-unknown-none-softfloat:aarch64-unknown-linux-gnu"'
+		die "missing Rust target aarch64-unknown-none-softfloat"
+	fi
+
+	# A monitor-free aura moves the kernel into the CTXR window (aura#77); the
+	# marker below tells update-m1n1 to write boot-ctxr.bin on Mach-O Macs.
+	[[ -f src/ctxr_exec.c ]] || die "this aura has a monitor; drop the monitor-free marker"
+
+	default
+}
+
+src_compile() {
+	# Same version tag as Aurora's builds (aura's version.sh), which the
+	# Stage 2 downgrade check compares against the running aura.
+	emake \
+		AURA_VERSION_TAG="${MY_PV}" \
+		ARCH="${CHOST}" \
+		USE_CLANG=1 \
+		RELEASE=1 \
+		CHAINLOADING=1 \
+		ESP_STAGE2=1 \
+		BUILTIN_LOGO=aurora
+}
+
+src_install() {
+	insinto /usr/lib/asahi-boot
+	newins build/aura.bin m1n1.bin
+
+	insinto /usr/share/aura
+	newins - monitor-free < /dev/null
+
+	dodoc README.md
+}
+
+pkg_postinst() {
+	if [[ -z ${ROOT} && -x /usr/bin/update-m1n1 ]]; then
+		/usr/bin/update-m1n1 ||
+			ewarn "update-m1n1 kept the previous Stage 2; see its message above"
+	else
+		elog "Run update-m1n1 to stage this aura in the ESP Stage 2."
+	fi
+}

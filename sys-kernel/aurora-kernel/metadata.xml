@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's kernel for Apple Silicon Macs (including the M4 Pro,
+		t6040), built as a Gentoo distribution kernel with Aurora's own
+		configuration. It installs its device trees and DT ABI marker where
+		Aurora's update-m1n1 reads them.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/linux</remote-id>
+	</upstream>
+</pkgmetadata>
