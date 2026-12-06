@@ -24,8 +24,12 @@ AURORA_DTB_ABI=1
 RUST_MIN_VER="1.99.0"
 RUST_MAX_VER="1.99.1"
 RUST_REQ_USE="rust-src,rustfmt"
+# Build with the LLVM that Rust 1.99 uses (23), so clang, lld, libclang
+# (bindgen) and rustc agree.
+LLVM_COMPAT=( 23 )
+RUST_NEEDS_LLVM=1
 
-inherit kernel-build rust
+inherit kernel-build llvm-r2 rust
 
 DESCRIPTION="Linux kernel for Apple Silicon Macs from Aurora Silicon"
 HOMEPAGE="
@@ -51,9 +55,11 @@ IUSE="debug"
 BDEPEND="
 	>=dev-util/bindgen-0.73.2-r100
 	<dev-util/bindgen-0.73.3
-	llvm-core/clang
-	llvm-core/lld
-	llvm-core/llvm
+	$(llvm_gen_dep '
+		llvm-core/clang:${LLVM_SLOT}
+		llvm-core/lld:${LLVM_SLOT}
+		llvm-core/llvm:${LLVM_SLOT}
+	')
 	dev-util/pahole
 "
 RDEPEND="
@@ -89,6 +95,7 @@ pkg_pretend() {
 }
 
 pkg_setup() {
+	llvm-r2_pkg_setup
 	rust_pkg_setup
 	kernel-build_pkg_setup
 }
@@ -119,6 +126,15 @@ src_prepare() {
 	)
 
 	kernel-build_merge_configs "${merge_configs[@]}"
+
+	# SECURITY_LOCKDOWN_LSM selects MODULE_SIG, so USE=-modules-sign cannot
+	# turn signature checking off; it only stops modules being signed. Sign
+	# them with the build's throwaway key, as Aurora does: on a verified boot
+	# APPLE_AURORA_BOOT_SECURITY_LOCKDOWN raises lockdown to integrity, which
+	# refuses unsigned modules.
+	if ! use modules-sign; then
+		./scripts/config --file .config --enable MODULE_SIG_ALL || die
+	fi
 }
 
 src_configure() {
@@ -138,7 +154,8 @@ src_configure() {
 	local option
 	# aura moves the kernel into the CTXR window on M3 and later; a kernel
 	# without CTXR_EXECMEM faults its secondary CPUs.
-	for option in RUST ARM64_CTXR_EXECMEM ARM64_16K_PAGES; do
+	# MODULE_SIG_ALL: see src_prepare.
+	for option in RUST ARM64_CTXR_EXECMEM ARM64_16K_PAGES MODULE_SIG_ALL; do
 		grep -qx "CONFIG_${option}=y" "${config}" ||
 			die "CONFIG_${option}=y is required"
 	done
