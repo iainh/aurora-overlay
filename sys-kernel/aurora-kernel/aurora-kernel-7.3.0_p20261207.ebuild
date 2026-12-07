@@ -68,7 +68,7 @@ RDEPEND="
 	sys-apps/aurora-scripts
 "
 PDEPEND="
-	~virtual/dist-kernel-${PV}
+	>=virtual/dist-kernel-${PV}
 "
 
 QA_FLAGS_IGNORED="
