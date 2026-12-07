@@ -5,7 +5,7 @@ EAPI=8
 
 # Aurora's asahi-audio fork (aurora-silicon/asahi-audio at AUDIO_COMMIT, the
 # aurora-audio pin in alarm-aurora's sources.json), packaged as alarm-aurora's
-# aurora-audio 4.1.aurora2-25: the built-in microphone DSP graphs, headphone
+# aurora-audio 4.1.aurora2-26: the built-in microphone DSP graphs, headphone
 # jack and card routing rules, period-interrupt scheduling for the speaker PCMs
 # (99-aurora-speaker-irq.conf), and aurora-speaker-stack.
 #
@@ -25,7 +25,7 @@ EAPI=8
 # PV: asahi-audio 4.1, _p alarm-aurora's pkgrel.
 
 AUDIO_COMMIT="a7e71f78d45f919e3e75f720f13320fa1989ff62"
-ALARM_COMMIT="aac9dd2e954d46cbf588f04d8b61682c0a978881"
+ALARM_COMMIT="7d6326c4c22d692dbbe10d8ddaef242e5480ca63"
 PYTHON_COMPAT=( python3_{12..14} )
 
 inherit python-single-r1
@@ -70,6 +70,10 @@ ALARM="${WORKDIR}/alarm-aurora-${ALARM_COMMIT}/packages/aurora-audio"
 
 PATCHES=(
 	"${ALARM}"/0001-install-no-speaker-graphs.patch
+	# asahi-audio#57: never restore a stored "off" profile on the Mac cards,
+	# and fix asahi-jack-switch.lua's node-removed hook, which crashed after
+	# the first unplug and stopped later plugs from switching to the jack.
+	"${ALARM}"/0003-wireplumber-never-restore-a-stored-off-profile.patch
 )
 
 src_install() {
@@ -83,6 +87,9 @@ src_install() {
 		"${ED}"/usr/share/wireplumber/wireplumber.conf.d/99-asahi.conf; then
 		die "99-asahi.conf still creates or locks a speaker path"
 	fi
+	grep -qF 'session.dont-restore-off-profile = true' \
+		"${ED}"/usr/share/wireplumber/wireplumber.conf.d/99-asahi.conf ||
+		die "99-asahi.conf lacks the jack fix (0003)"
 
 	insinto /usr/share/wireplumber/wireplumber.conf.d
 	doins "${ALARM}"/99-aurora-speaker-irq.conf
