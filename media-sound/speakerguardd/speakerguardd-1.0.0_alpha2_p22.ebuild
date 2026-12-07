@@ -5,7 +5,7 @@ EAPI=8
 
 # speakerguardd 1.0 (speakerguardd v2), Aurora's in-graph speaker protection
 # and the only program that takes the kernel's speaker interlock. Packaged as
-# alarm-aurora's speakerguardd-v2 (1.0.0alpha.2-20, the speakerguardd-v2 pin in
+# alarm-aurora's speakerguardd-v2 (1.0.0alpha.2-22, the speakerguardd-v2 pin in
 # sources.json): the sgv2-core, sgv2-lv2, sgv2-supervisor and
 # aurora-speaker-tuning crates, upstream's units renamed to speakerguardd-v2*
 # (the names aurora-speaker-stack and aurora-speaker-upgrade use), and the
@@ -19,7 +19,7 @@ EAPI=8
 #
 # PV: speakerguardd 1.0.0-alpha.2, _p alarm-aurora's pkgrel (a later main commit).
 
-SGD_COMMIT="5144ca722ba007bace65991f79718b6e03bae859"
+SGD_COMMIT="c147e6f6b276911660291bc34ce33c988243da15"
 
 CRATES="
 	adler2@2.0.1
@@ -92,6 +92,9 @@ RESTRICT="!test? ( test )"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 # The helpers run pw-link and pw-dump, alsactl and amixer, and loginctl.
+# speakerguardd-provision reaches the seat user's manager through setpriv,
+# which Gentoo's util-linux installs only with USE=caps; without it the
+# session stop raises and aurora-speaker-upgrade refuses the switch.
 # PipeWire: Aurora's 1.6.11-r100, whose patches are "pipewire-speaker-graph=2"
 # (see media-video/pipewire); a stock PipeWire, older or newer, lacks them.
 RDEPEND="
@@ -100,6 +103,7 @@ RDEPEND="
 	>=media-video/pipewire-1.6.11-r100[lv2]
 	<media-video/pipewire-1.6.12
 	sys-apps/systemd
+	sys-apps/util-linux[caps]
 "
 BDEPEND="test? ( ${PYTHON_DEPS} )"
 # aurora-audio keeps a jack Mac's built-in card on HiFi, which provisioning

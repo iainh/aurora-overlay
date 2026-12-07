@@ -5,7 +5,7 @@ EAPI=8
 
 # speakerguardd's aurora-speaker-upgrade (packaging/upgrade at SGD_COMMIT, the
 # aurora-speaker-upgrade pin in alarm-aurora's sources.json), packaged as
-# alarm-aurora's 0.1-0.36. At boot it fetches this Mac's tuning from the
+# alarm-aurora's 0.1-0.38. At boot it fetches this Mac's tuning from the
 # pinned macOS restore image and moves the speakers to speakerguardd v2 when
 # the tuning passes the silent self-check; a refused Mac keeps its speakers at
 # the kernel's floor. Enabled by alarm-aurora's preset.
@@ -15,8 +15,8 @@ EAPI=8
 #
 # PV: 0.1, _p alarm-aurora's pkgrel.
 
-SGD_COMMIT="5144ca722ba007bace65991f79718b6e03bae859"
-ALARM_COMMIT="aac9dd2e954d46cbf588f04d8b61682c0a978881"
+SGD_COMMIT="c147e6f6b276911660291bc34ce33c988243da15"
+ALARM_COMMIT="7d6326c4c22d692dbbe10d8ddaef242e5480ca63"
 PYTHON_COMPAT=( python3_{12..14} )
 
 inherit python-single-r1 systemd
