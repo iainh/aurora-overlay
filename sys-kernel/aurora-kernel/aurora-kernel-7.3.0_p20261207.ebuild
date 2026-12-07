@@ -12,9 +12,9 @@ EAPI=8
 # released as a set.
 
 # aurora-silicon/linux main
-AURORA_COMMIT="f5f6446c02653b0458d25d8f89b6d3977944c492"
+AURORA_COMMIT="84734bd09c79f298a478c7483a1ba611621d6964"
 # aurora-silicon/alarm-aurora: the resolved distribution config and its validator
-ALARM_COMMIT="aac9dd2e954d46cbf588f04d8b61682c0a978881"
+ALARM_COMMIT="7d6326c4c22d692dbbe10d8ddaef242e5480ca63"
 # The DT ABI generation this kernel's trees use (alarm-aurora linux-aurora/dtb-abi).
 # update-m1n1 refuses newer-generation trees while an older-generation kernel
 # is still installed.
@@ -103,7 +103,7 @@ pkg_setup() {
 src_prepare() {
 	default
 
-	# 7.3.0_p20261205 -> 7.3.0-p20261205, which kernel-build checks KV_FULL against.
+	# 7.3.0_p20261207 -> 7.3.0-p20261207, which kernel-build checks KV_FULL against.
 	local extraversion=${PV#$(ver_cut 1-3)}
 	sed -i -e "s:^\(EXTRAVERSION =\).*:\1 ${extraversion/_/-}:" Makefile || die
 

@@ -20,10 +20,10 @@ EAPI=8
 # PV: asahi-scripts tag, _p alarm-aurora's asahi-scripts pkgrel.
 
 ASAHI_SCRIPTS_PV=${PV%_p*}
-ALARM_COMMIT="aac9dd2e954d46cbf588f04d8b61682c0a978881"
+ALARM_COMMIT="7d6326c4c22d692dbbe10d8ddaef242e5480ca63"
 DEBIAN_COMMIT="a72623f0e3c70b407d5680339b375dc33d3d9e24"
 # aurora-silicon/aurora-platform (alarm-aurora's aurora-firstboot pin)
-PLATFORM_COMMIT="b8d92906483a946864d8d792bdea1a133e807029"
+PLATFORM_COMMIT="b3018bb4893e9bb785c2ebe19e80b8c0b8a27605"
 
 PYTHON_COMPAT=( python3_{12..14} )
 
@@ -77,6 +77,12 @@ BDEPEND="
 ALARM="${WORKDIR}/alarm-aurora-${ALARM_COMMIT}/packages"
 DEBIAN="${WORKDIR}/debian-aurora-${DEBIAN_COMMIT}/packages"
 PLATFORM="${WORKDIR}/aurora-platform-${PLATFORM_COMMIT}"
+
+src_prepare() {
+	default
+	# Aurora's ESP lookup, which reads aurora,efi-system-partition first.
+	cp "${ALARM}/asahi-scripts/functions.sh" functions.sh || die
+}
 
 src_compile() {
 	emake PREFIX=/usr all
