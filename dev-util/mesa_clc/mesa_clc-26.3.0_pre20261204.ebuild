@@ -13,7 +13,7 @@ EAPI=8
 
 MESA_COMMIT="932669a560f1ffbcb5b00a3d3ca546f6d2759eec"
 
-LLVM_COMPAT=( {18..22} )
+LLVM_COMPAT=( {18..23} )
 PYTHON_COMPAT=( python3_{12..15} )
 
 inherit llvm-r2 meson python-any-r1
