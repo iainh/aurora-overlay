@@ -82,6 +82,12 @@ src_prepare() {
 	default
 	# Aurora's ESP lookup, which reads aurora,efi-system-partition first.
 	cp "${ALARM}/asahi-scripts/functions.sh" functions.sh || die
+	# Its UUID reader runs tr and head in the initramfs, which dracut only
+	# carries when a module asks for them (mkinitcpio's busybox has both).
+	sed -i -e '/^    inst_multiple cpio /s/$/ head tr/' \
+		dracut/modules.d/99asahi-firmware/module-setup.sh || die
+	grep -q 'inst_multiple cpio .* head tr$' \
+		dracut/modules.d/99asahi-firmware/module-setup.sh || die "inst_multiple not patched"
 }
 
 src_compile() {
