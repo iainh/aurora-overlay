@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		The hardware settings of Aurora Silicon's aurora-system-fixes for Apple Silicon Macs: PCIe ASPM substates and no realtime CPU utilization floor, Wi-Fi power save on the Broadcom radio, host-played trackpad clicks, a reboot watchdog within the Apple watchdog's range, Neural Engine node permissions, and Bluetooth enabled.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/alarm-aurora</remote-id>
+	</upstream>
+</pkgmetadata>

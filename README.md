@@ -18,6 +18,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `media-libs/aurora-audio`, `alsa-ucm-conf-aurora`, `bankstown-lv2`, `triforce-lv2`, `lsp-plugins` (`-r100`) | Aurora's audio configuration (microphones; no speaker graphs), UCM profiles and DSP plugins. |
 | `media-sound/alsa-utils` (`-r100`), `sys-apps/aurora-speaker-upgrade`, `app-arch/lzfse` | alsactl that skips locked controls, and the speaker stack upgrade tool. |
 | `sys-power/upower` (`1.91.5_p1`) | Aurora's UPower: charge limit and macsmc-battery estimates. |
+| `sys-apps/aurora-system-fixes` | The hardware settings of Aurora's aurora-system-fixes: PCIe ASPM substates, no realtime CPU utilization floor, Wi-Fi power save, host-played trackpad clicks, a reboot watchdog within the Apple watchdog's range and Neural Engine permissions; enables Bluetooth. |
 | `sys-apps/aurora-bless` | Startup disk selection; NVRAM, Bluetooth, Wi-Fi sync and panel brightness by USE flag. |
 | `sys-auth/libfprint` (`1.94.100`), `sys-auth/fprintd` (`-r100`) | Fingerprint stack with Aurora's Secure Enclave Touch ID driver. |
 | `sys-apps/aurora-sep`, `aurora-touchid-rearm`, `aurora-xart`, `sys-auth/aurora-fido` | Secure Enclave userspace, Touch ID re-arm, xART tools and FIDO; LUKS and SSH security keys by USE flag. |
