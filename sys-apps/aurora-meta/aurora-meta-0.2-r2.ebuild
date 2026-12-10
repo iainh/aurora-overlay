@@ -12,8 +12,9 @@ SLOT="0"
 KEYWORDS="~arm64"
 IUSE="+audio bless +mesa touchid +upower"
 
-# The boot chain (kernel, aura, U-Boot, the Stage 2 updater) and Aurora's
-# hardware settings (aurora-system-fixes, on every ALARM image) are always
+# The boot chain (kernel, aura, U-Boot, the Stage 2 updater), Aurora's
+# hardware settings (aurora-system-fixes) and hardware video (the AVD
+# firmware and the VA-API driver), all on every ALARM image, are always
 # pulled in. The rest follows Aurora's ALARM images:
 #   mesa:    Aurora's Mesa (Gallium asahi, Vulkan Honeykrisp), matched to the kernel
 #   audio:   speakerguardd v2, Aurora's PipeWire and speaker configuration
@@ -21,11 +22,13 @@ IUSE="+audio bless +mesa touchid +upower"
 #   bless:   aurora-bless (startup disk; NVRAM, Bluetooth and Wi-Fi sync by USE)
 #   touchid: the Secure Enclave userspace, Touch ID and Aurora's libfprint/fprintd
 RDEPEND="
+	media-libs/libva-v4l2-request-avd
 	sys-apps/aurora-scripts
 	sys-apps/aurora-system-fixes
 	sys-boot/aura
 	sys-boot/grub[grub_platforms_efi-64]
 	sys-boot/u-boot-aurora
+	sys-firmware/avd-fw
 	sys-kernel/linux-firmware
 	virtual/dist-kernel:=
 	audio? ( media-libs/aurora-audio )
