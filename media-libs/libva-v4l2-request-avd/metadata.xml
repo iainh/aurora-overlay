@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's VA-API driver for Apple Silicon
+	</longdescription>
+	<upstream>
+		<remote-id type="github"> hardware decoding on the Apple Video Decoder through V4L2 Request and H.264/HEVC encoding on the Apple Video Encoder through V4L2 M2M.:aurora-silicon/libva-v4l2_request</remote-id>
+	</upstream>
+</pkgmetadata>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's open firmware for the Apple Video Decoder (AVD), the Cortex-M3 that the kernel's AVD driver loads. Built from source; no Apple firmware is extracted.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/avd-fw</remote-id>
+	</upstream>
+</pkgmetadata>
