@@ -12,8 +12,9 @@ SLOT="0"
 KEYWORDS="~arm64"
 IUSE="+audio bless +mesa touchid +upower"
 
-# The boot chain (kernel, aura, U-Boot, the Stage 2 updater) is always pulled
-# in. The rest follows Aurora's ALARM images:
+# The boot chain (kernel, aura, U-Boot, the Stage 2 updater) and Aurora's
+# hardware settings (aurora-system-fixes, on every ALARM image) are always
+# pulled in. The rest follows Aurora's ALARM images:
 #   mesa:    Aurora's Mesa (Gallium asahi, Vulkan Honeykrisp), matched to the kernel
 #   audio:   speakerguardd v2, Aurora's PipeWire and speaker configuration
 #   upower:  Aurora's UPower (charge limit, macsmc-battery estimates)
@@ -21,6 +22,7 @@ IUSE="+audio bless +mesa touchid +upower"
 #   touchid: the Secure Enclave userspace, Touch ID and Aurora's libfprint/fprintd
 RDEPEND="
 	sys-apps/aurora-scripts
+	sys-apps/aurora-system-fixes
 	sys-boot/aura
 	sys-boot/grub[grub_platforms_efi-64]
 	sys-boot/u-boot-aurora

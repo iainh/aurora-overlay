@@ -22,7 +22,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-apps/aurora-bless` | Startup disk selection; NVRAM, Bluetooth, Wi-Fi sync and panel brightness by USE flag. |
 | `sys-auth/libfprint` (`1.94.100`), `sys-auth/fprintd` (`-r100`) | Fingerprint stack with Aurora's Secure Enclave Touch ID driver. |
 | `sys-apps/aurora-sep`, `aurora-touchid-rearm`, `aurora-xart`, `sys-auth/aurora-fido` | Secure Enclave userspace, Touch ID re-arm, xART tools and FIDO; LUKS and SSH security keys by USE flag. |
-| `sys-apps/aurora-meta` | The boot chain, GRUB and linux-firmware; USE `+mesa +audio +upower bless touchid` for the rest. |
+| `sys-apps/aurora-meta` | The boot chain, GRUB, linux-firmware and aurora-system-fixes; USE `+mesa +audio +upower bless touchid` for the rest. |
 
 Requirements: a merged-usr systemd profile (`default/linux/arm64/23.0/.../systemd`), `ACCEPT_KEYWORDS="~arm64"`, Rust (`dev-lang/rust-bin` is enough) with USE `rust-src rustfmt` for the kernel and `RUST_SYSROOTS="aarch64_unknown_none"` in `make.conf`, which provides the `aarch64-unknown-none-softfloat` std aura is built for, and installkernel with `dracut grub`. The [gentoo-aurora](https://github.com/iainh/gentoo-aurora) repository has the Portage configuration and the install procedure.
 
