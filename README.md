@@ -18,6 +18,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `media-libs/aurora-audio`, `alsa-ucm-conf-aurora`, `bankstown-lv2`, `triforce-lv2`, `lsp-plugins` (`-r100`) | Aurora's audio configuration (microphones; no speaker graphs), UCM profiles and DSP plugins. |
 | `media-sound/alsa-utils` (`-r100`), `sys-apps/aurora-speaker-upgrade`, `app-arch/lzfse` | alsactl that skips locked controls, and the speaker stack upgrade tool. |
 | `sys-power/upower` (`1.91.5_p1`) | Aurora's UPower: charge limit and macsmc-battery estimates. |
+| `net-misc/networkmanager` (`-r100`) | NetworkManager 1.58.1 with Aurora's iwd patch: an activation requested before iwd's first scan waits for it instead of failing. |
 | `sys-firmware/avd-fw`, `media-libs/libva-v4l2-request-avd` | Hardware video: Aurora's open AVD firmware (built with the system's LLVM 23, not Aurora's LLVM 22) and its VA-API driver for AVD decoding and AVE encoding. |
 | `sys-apps/aurora-system-fixes` | The hardware settings of Aurora's aurora-system-fixes: PCIe ASPM substates, no realtime CPU utilization floor, Wi-Fi power save, host-played trackpad clicks, a reboot watchdog within the Apple watchdog's range and Neural Engine permissions; enables Bluetooth. |
 | `sys-apps/aurora-bless` | Startup disk selection; NVRAM, Bluetooth, Wi-Fi sync and panel brightness by USE flag. |
@@ -38,9 +39,9 @@ auto-sync = yes
 priority = 100
 ```
 
-The forks of ::gentoo packages (mesa, mesa_clc, pipewire, lsp-plugins, alsa-utils, upower, libfprint, fprintd) need the ::gentoo copies masked; gentoo-aurora's `portage/package.mask/aurora` does that.
+The forks of ::gentoo packages (mesa, mesa_clc, pipewire, lsp-plugins, alsa-utils, upower, networkmanager, libfprint, fprintd) need the ::gentoo copies masked; gentoo-aurora's `portage/package.mask/aurora` does that.
 
-Not packaged: Aurora's desktop forks (kwin, mutter, NetworkManager, iwd, plymouth and others), camera-denoise, kbd-light, FEX.
+Not packaged: Aurora's desktop forks (kwin, mutter, iwd, plymouth and others), its NetworkManager Wake-on-LAN patch, camera-denoise, kbd-light, FEX.
 
 ## Status
 
