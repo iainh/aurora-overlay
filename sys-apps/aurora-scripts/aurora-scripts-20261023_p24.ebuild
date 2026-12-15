@@ -5,9 +5,9 @@ EAPI=8
 
 # Aurora's boot integration for a dracut, GRUB and systemd system:
 #
-# - asahi-alarm's asahi-scripts tag (ESP lookup, asahi-fwupdate, the dracut
-#   modules that load the Mac's vendor firmware from the ESP);
-# - Aurora's trial-then-commit Stage 2 updater, alarm-aurora's update-m1n1
+# - asahi-alarm's asahi-scripts tag (ESP lookup and the dracut modules that
+#   load the Mac's vendor firmware from the ESP);
+# - Aurora's trial-then-commit Stage 2 updater, alarm-aurora's update-aura
 #   with fedora-aurora's bootchain.py and its Arch layout (bootchain_arch.py),
 #   unchanged: a dist-kernel installs /usr/lib/modules/<release>/{vmlinuz,dtbs,
 #   dtb-abi} as Arch's linux-aurora does;
@@ -15,15 +15,15 @@ EAPI=8
 #   KMS, and the peripheral firmware admission;
 # - aurora-platform's aurora-harden-grub, which keeps GRUB's lookups on the
 #   startup disk (probing U-Boot's extra NVMe namespaces can wedge it);
-# - installkernel hooks that run update-m1n1 after a kernel is installed.
+# - installkernel hooks that run update-aura after a kernel is installed.
 #
-# PV: asahi-scripts tag, _p alarm-aurora's asahi-scripts pkgrel.
+# PV: asahi-scripts tag, _p alarm-aurora's update-aura pkgrel.
 
 ASAHI_SCRIPTS_PV=${PV%_p*}
-ALARM_COMMIT="7d6326c4c22d692dbbe10d8ddaef242e5480ca63"
+ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
 DEBIAN_COMMIT="a72623f0e3c70b407d5680339b375dc33d3d9e24"
 # aurora-silicon/aurora-platform (alarm-aurora's aurora-firstboot pin)
-PLATFORM_COMMIT="b3018bb4893e9bb785c2ebe19e80b8c0b8a27605"
+PLATFORM_COMMIT="f7123d2206302dcad092262823fc374973e72c84"
 
 PYTHON_COMPAT=( python3_{12..14} )
 
@@ -81,7 +81,7 @@ PLATFORM="${WORKDIR}/aurora-platform-${PLATFORM_COMMIT}"
 src_prepare() {
 	default
 	# Aurora's ESP lookup, which reads aurora,efi-system-partition first.
-	cp "${ALARM}/asahi-scripts/functions.sh" functions.sh || die
+	cp "${ALARM}/update-aura/functions.sh" functions.sh || die
 	# Its UUID reader runs tr and head in the initramfs, which dracut only
 	# carries when a module asks for them (mkinitcpio's busybox has both).
 	sed -i -e '/^    inst_multiple cpio /s/$/ head tr/' \
@@ -95,7 +95,7 @@ src_compile() {
 }
 
 src_test() {
-	cd "${ALARM}/asahi-scripts" || die
+	cd "${ALARM}/update-aura" || die
 	"${EPYTHON}" test_bootchain.py || die
 	"${EPYTHON}" test_bootchain_arch.py || die
 }
@@ -104,13 +104,19 @@ src_install() {
 	# The tag's scripts and dracut modules; not its macsmc-battery units (UPower
 	# owns the charge limit) or Arch's mkinitcpio and pacman pieces.
 	emake PREFIX=/usr DESTDIR="${D}" install install-dracut install-udev-hwdb
+	# As alarm-aurora: asahi-diagnose is replaced by Aurora's own tools, and
+	# asahi-fwupdate runs asahi-fwextract, which Aurora does not ship.
+	rm "${ED}"/usr/bin/{asahi-diagnose,asahi-fwupdate,update-m1n1} || die
+	mv "${ED}"/usr/lib/udev/hwdb.d/65-autosuspend-override-{asahi,aurora}-sdhci.hwdb || die
 	# asahi-firmware's initramfs hook mounts the extracted firmware here.
 	keepdir /usr/lib/firmware/vendor
 
-	# Aurora's trial-then-commit updater replaces the tag's update-m1n1.
-	local scripts="${ALARM}/asahi-scripts"
+	# Aurora's trial-then-commit updater replaces the tag's update-m1n1, which
+	# Aurora keeps as a link to it until 2027-02-28.
+	local scripts="${ALARM}/update-aura"
 	exeinto /usr/bin
-	doexe "${scripts}/update-m1n1"
+	doexe "${scripts}/update-aura"
+	dosym update-aura /usr/bin/update-m1n1
 	insinto /usr/libexec/aurora
 	doins "${scripts}/bootchain.py" "${scripts}/bootchain_arch.py"
 	python_fix_shebang "${ED}/usr/libexec/aurora"
@@ -171,7 +177,7 @@ pkg_postinst() {
 			ewarn "Enable aurora-stage2-commit.service, aurora-stage2-guard.timer and aurora-peripherals.service"
 	fi
 
-	elog "update-m1n1 writes Aurora's Stage 2 (aura, this Mac's device tree and"
+	elog "update-aura writes Aurora's Stage 2 (aura, this Mac's device tree and"
 	elog "U-Boot) to the ESP as a trial; aurora-stage2-commit.service commits it"
 	elog "after a successful boot. Only one installed OS may own Stage 2: set"
 	elog "M1N1_UPDATE_DISABLED=1 in /etc/default/update-m1n1 on any other Linux"

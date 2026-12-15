@@ -6,12 +6,12 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 
 | Package | What it is |
 | --- | --- |
-| `sys-kernel/aurora-kernel` | aurora-silicon/linux `main`, built as a distribution kernel with Aurora's own config (clang/lld, Rust 1.99). Installs `/usr/lib/modules/<release>/{dtbs,dtb-abi}` for update-m1n1. |
+| `sys-kernel/aurora-kernel` | aurora-silicon/linux `main`, built as a distribution kernel with Aurora's own config (clang/lld, Rust on LLVM 23). Installs `/usr/lib/modules/<release>/{dtbs,dtb-abi}` for update-aura. |
 | `virtual/dist-kernel` | Points module packages at `aurora-kernel`. |
 | `dev-util/bindgen` (`-r100`) | bindgen 0.73.2 with the two layout repairs Aurora's kernel requires. |
 | `sys-boot/aura` | Aurora's m1n1 fork: the ESP Stage 2 build and the monitor-free marker. |
 | `sys-boot/u-boot-aurora` | Aurora's U-Boot (`aurora-wip`). |
-| `sys-apps/aurora-scripts` | Aurora's trial-then-commit `update-m1n1`, its systemd commit and guard units, the dracut modules (vendor firmware, USB4, display, early KMS, peripherals), `aurora-harden-grub` and installkernel hooks. |
+| `sys-apps/aurora-scripts` | Aurora's trial-then-commit `update-aura` (`update-m1n1` links to it), its systemd commit and guard units, the dracut modules (vendor firmware, USB4, display, early KMS, peripherals), `aurora-harden-grub` and installkernel hooks. |
 | `media-libs/mesa`, `dev-util/mesa_clc` (`26.3.0_pre20261204`) | Aurora's Mesa fork (Gallium asahi, Vulkan Honeykrisp), pinned to match the kernel's DRM UAPI. |
 | `media-video/pipewire` (`-r100`) | PipeWire 1.6.11 with Aurora's 13 patches (`pipewire-speaker-graph` level 2). |
 | `media-sound/speakerguardd` | speakerguardd v2: speaker protection as LV2 plugins in PipeWire's filter graph. |

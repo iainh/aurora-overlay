@@ -6,7 +6,7 @@
 		<name>Iain H</name>
 	</maintainer>
 	<longdescription>
-		Aurora Silicon's U-Boot for Apple Silicon Macs, installed as /usr/lib/asahi-boot/u-boot-nodtb.bin for update-m1n1.
+		Aurora Silicon's U-Boot for Apple Silicon Macs, installed as /usr/lib/aurora-boot/u-boot-nodtb.bin for update-aura.
 	</longdescription>
 	<upstream>
 		<remote-id type="github">aurora-silicon/u-boot</remote-id>

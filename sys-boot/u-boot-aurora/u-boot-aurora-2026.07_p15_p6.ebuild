@@ -4,8 +4,9 @@
 EAPI=8
 
 # Aurora Silicon's U-Boot (aurora-wip), pinned as alarm-aurora's uboot-aurora
-# 2026.07.aurora15. Its device trees come from sys-kernel/aurora-kernel.
-UBOOT_COMMIT="0eb95ea82e8abf98a58edfde0d1c6ca77e8e27da"
+# 2026.07.aurora15-6 (PV: _p version, _p pkgrel). Its device trees come from
+# sys-kernel/aurora-kernel.
+UBOOT_COMMIT="870bd78147ddbce0f8ef2e3aceb05f099df3835b"
 
 inherit toolchain-funcs
 
@@ -31,10 +32,10 @@ BDEPEND="
 "
 RDEPEND="
 	!sys-boot/u-boot
-	sys-apps/aurora-scripts
+	>=sys-apps/aurora-scripts-20261023_p24
 "
 
-QA_PREBUILT="usr/lib/asahi-boot/u-boot-nodtb.bin"
+QA_PREBUILT="usr/lib/aurora-boot/u-boot-nodtb.bin"
 
 src_configure() {
 	tc-export_build_env
@@ -58,15 +59,17 @@ src_compile() {
 }
 
 src_install() {
-	insinto /usr/lib/asahi-boot
+	insinto /usr/lib/aurora-boot
 	doins u-boot-nodtb.bin
+	# Aurora keeps the old path until 2027-02-28 for updaters that read it.
+	dosym ../aurora-boot/u-boot-nodtb.bin /usr/lib/asahi-boot/u-boot-nodtb.bin
 }
 
 pkg_postinst() {
-	if [[ -z ${ROOT} && -x /usr/bin/update-m1n1 ]]; then
-		/usr/bin/update-m1n1 ||
-			ewarn "update-m1n1 kept the previous Stage 2; see its message above"
+	if [[ -z ${ROOT} && -x /usr/bin/update-aura ]]; then
+		/usr/bin/update-aura ||
+			ewarn "update-aura kept the previous Stage 2; see its message above"
 	else
-		elog "Run update-m1n1 to stage this U-Boot in the ESP Stage 2."
+		elog "Run update-aura to stage this U-Boot in the ESP Stage 2."
 	fi
 }

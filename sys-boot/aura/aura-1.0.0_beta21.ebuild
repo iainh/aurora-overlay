@@ -60,11 +60,11 @@ BDEPEND="
 RDEPEND="
 	!sys-boot/m1n1
 	!sys-boot/m1n1-bin
-	sys-apps/aurora-scripts
+	>=sys-apps/aurora-scripts-20261023_p24
 	sys-boot/u-boot-aurora
 "
 
-QA_PREBUILT="usr/lib/asahi-boot/m1n1.bin"
+QA_PREBUILT="usr/lib/aurora-boot/aura.bin"
 
 src_prepare() {
 	local target="$(rustc --print sysroot)/lib/rustlib/aarch64-unknown-none-softfloat"
@@ -75,7 +75,7 @@ src_prepare() {
 	fi
 
 	# A monitor-free aura moves the kernel into the CTXR window (aura#77); the
-	# marker below tells update-m1n1 to write boot-ctxr.bin on Mach-O Macs.
+	# marker below tells update-aura to write boot-ctxr.bin on Mach-O Macs.
 	[[ -f src/ctxr_exec.c ]] || die "this aura has a monitor; drop the monitor-free marker"
 
 	default
@@ -95,8 +95,10 @@ src_compile() {
 }
 
 src_install() {
-	insinto /usr/lib/asahi-boot
-	newins build/aura.bin m1n1.bin
+	insinto /usr/lib/aurora-boot
+	doins build/aura.bin
+	# Aurora keeps the old paths until 2027-02-28 for updaters that read them.
+	dosym ../aurora-boot/aura.bin /usr/lib/asahi-boot/m1n1.bin
 
 	insinto /usr/share/aura
 	newins - monitor-free < /dev/null
@@ -105,10 +107,10 @@ src_install() {
 }
 
 pkg_postinst() {
-	if [[ -z ${ROOT} && -x /usr/bin/update-m1n1 ]]; then
-		/usr/bin/update-m1n1 ||
-			ewarn "update-m1n1 kept the previous Stage 2; see its message above"
+	if [[ -z ${ROOT} && -x /usr/bin/update-aura ]]; then
+		/usr/bin/update-aura ||
+			ewarn "update-aura kept the previous Stage 2; see its message above"
 	else
-		elog "Run update-m1n1 to stage this aura in the ESP Stage 2."
+		elog "Run update-aura to stage this aura in the ESP Stage 2."
 	fi
 }
