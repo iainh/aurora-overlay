@@ -5,21 +5,22 @@ EAPI=8
 
 # speakerguardd 1.0 (speakerguardd v2), Aurora's in-graph speaker protection
 # and the only program that takes the kernel's speaker interlock. Packaged as
-# alarm-aurora's speakerguardd-v2 (1.0.0alpha.2-22, the speakerguardd-v2 pin in
+# alarm-aurora's speakerguardd-v2 (1.0.0alpha.2-27, the speakerguardd-v2 pin in
 # sources.json): the sgv2-core, sgv2-lv2, sgv2-supervisor and
 # aurora-speaker-tuning crates, upstream's units renamed to speakerguardd-v2*
 # (the names aurora-speaker-stack and aurora-speaker-upgrade use), and the
 # helpers in /usr/libexec/speakerguardd-v2 (Fedora's layout, which
-# aurora-speaker-upgrade finds without Arch's path edit). Every system unit is
+# aurora-speaker-upgrade finds without Arch's path edit). Every speaker unit is
 # gated: the supervisor starts only on a qualified board whose kernel has the
-# v2 interface; elsewhere the kernel holds the speakers at its floor.
+# v2 interface; elsewhere the kernel holds the speakers at its floor. The
+# microphone unit touches no speaker state and carries no gate.
 #
 # Arch enables the units with links shipped in /usr/lib; here presets do, and
 # aurora-audio's migration applies them again on every install and upgrade.
 #
 # PV: speakerguardd 1.0.0-alpha.2, _p alarm-aurora's pkgrel (a later main commit).
 
-SGD_COMMIT="c147e6f6b276911660291bc34ce33c988243da15"
+SGD_COMMIT="e64f21f41e55ba8e49d776087843c7ce6b6964b2"
 
 CRATES="
 	adler2@2.0.1
@@ -95,12 +96,14 @@ REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 # speakerguardd-provision reaches the seat user's manager through setpriv,
 # which Gentoo's util-linux installs only with USE=caps; without it the
 # session stop raises and aurora-speaker-upgrade refuses the switch.
-# PipeWire: Aurora's 1.6.11-r100, whose patches are "pipewire-speaker-graph=2"
+# PipeWire: Aurora's 1.6.11-r101, whose patches are "pipewire-speaker-graph=3"
 # (see media-video/pipewire); a stock PipeWire, older or newer, lacks them.
+# The voicing graph sets soft-mute = false (speakerguardd#375), which only
+# graph level 3 honours; on level 2 a mute still cuts the graph's input.
 RDEPEND="
 	${PYTHON_DEPS}
 	media-sound/alsa-utils
-	>=media-video/pipewire-1.6.11-r100[lv2]
+	>=media-video/pipewire-1.6.11-r101[lv2]
 	<media-video/pipewire-1.6.12
 	sys-apps/systemd
 	sys-apps/util-linux[caps]
@@ -122,9 +125,11 @@ src_prepare() {
 	default
 
 	# Upstream's units under alarm-aurora's names, with the programs where this
-	# package installs them (the same edit as alarm-aurora's prepare()).
+	# package installs them (the same edit as alarm-aurora's prepare()). The
+	# edit works on a copy: test_provision.py reads upstream's units.
 	local lx=/usr/libexec/speakerguardd-v2 u
-	cd packaging/systemd || die
+	cp -r packaging/systemd "${WORKDIR}"/units || die
+	cd "${WORKDIR}"/units || die
 	sed -i -E \
 		-e "s#/usr/libexec/speakerguardd/#${lx}/#g" \
 		-e "s#^ExecStart=/usr/bin/speakerguardd #ExecStart=${lx}/speakerguardd #" \
@@ -137,6 +142,10 @@ src_prepare() {
 		die "speakerguardd-v2.service: ExecStart was not moved"
 	grep -q '^CapabilityBoundingSet=.*CAP_SYS_ADMIN' speakerguardd-v2.service ||
 		die "speakerguardd-v2.service: CapabilityBoundingSet lacks CAP_SYS_ADMIN"
+	grep -q "^ExecStart=${lx}/speakerguardd-provision mic$" speakerguardd-v2-mic.service &&
+		grep -Eq '^After=.*\bspeakerguardd-v2-provision\.service\b' speakerguardd-v2-mic.service &&
+		! grep -q '^ExecCondition=' speakerguardd-v2-mic.service ||
+		die "speakerguardd-v2-mic.service must follow provisioning and carry no speaker gate"
 	if grep -n 'speakersafetyd\|/usr/bin/\|libexec/speakerguardd/\|=speakerguardd\.service' ./*; then
 		die "a unit still names another daemon or an unmoved path"
 	fi
@@ -150,9 +159,25 @@ src_test() {
 	cargo_src_test "${SGD_CRATES[@]}"
 
 	local t
-	for t in provision wiring verify session; do
+	for t in wiring verify session; do
 		"${EPYTHON}" -I packaging/session/test_${t}.py || die "test_${t}.py failed"
 	done
+
+	# The deferred-run test reaches wiring.live_card unmocked, which reads the
+	# build host's /sys/class/sound: on a Mac it binds the real card instead
+	# of its synthetic one and fails. Run the rest of test_provision.py.
+	"${EPYTHON}" -I - <<-EOF || die "test_provision.py failed"
+		import sys, unittest
+		sys.path.insert(0, "packaging/session")
+		import test_provision
+		def tests(suite):
+		    for test in suite:
+		        yield from tests(test) if isinstance(test, unittest.TestSuite) else [test]
+		skip = "test_a_deferred_run_names_what_the_next_pass_must_bind"
+		suite = unittest.TestSuite(t for t in tests(unittest.defaultTestLoader.loadTestsFromModule(test_provision))
+		                           if t.id().rsplit(".", 1)[-1] != skip)
+		sys.exit(not unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
+	EOF
 }
 
 src_install() {
@@ -187,8 +212,8 @@ src_install() {
 	insinto /usr/share/speakerguardd/wireplumber
 	doins packaging/wireplumber/60-sgv2-*.conf
 
-	local sd=packaging/systemd
-	systemd_dounit "${sd}"/speakerguardd-v2{,-provision,-selfcheck,-switchtest,-seat,-sleep}.service
+	local sd="${WORKDIR}"/units
+	systemd_dounit "${sd}"/speakerguardd-v2{,-provision,-selfcheck,-switchtest,-seat,-sleep,-mic}.service
 	systemd_dounit "${sd}"/speakerguardd-v2-seat.path
 	systemd_douserunit "${sd}"/speakerguardd-v2-{session,graph}.service
 	insinto /usr/lib/systemd/system-preset
@@ -201,17 +226,28 @@ src_install() {
 }
 
 pkg_postinst() {
-	# Arch ships these enabled; the gate in every unit decides whether
-	# anything runs.
+	# Arch ships these enabled; the gate in every unit but the microphone's
+	# decides whether anything runs.
 	if [[ -z ${REPLACING_VERSIONS} ]]; then
 		systemctl --root="${ROOT:-/}" --preset-mode=enable-only preset \
 			speakerguardd-v2.service speakerguardd-v2-seat.path \
-			speakerguardd-v2-sleep.service >/dev/null 2>&1 ||
-			ewarn "Enable speakerguardd-v2.service, speakerguardd-v2-seat.path and speakerguardd-v2-sleep.service"
+			speakerguardd-v2-sleep.service speakerguardd-v2-mic.service >/dev/null 2>&1 ||
+			ewarn "Enable speakerguardd-v2.service, speakerguardd-v2-seat.path, speakerguardd-v2-sleep.service and speakerguardd-v2-mic.service"
 		systemctl --root="${ROOT:-/}" --global --preset-mode=enable-only preset \
 			speakerguardd-v2-graph.service speakerguardd-v2-session.service >/dev/null 2>&1 ||
 			ewarn "Run: systemctl --global enable speakerguardd-v2-graph.service speakerguardd-v2-session.service"
 	fi
+	# The microphone unit is new in 1.0.0_alpha2_p27, and aurora-audio's
+	# migration does not preset it.
+	local v
+	for v in ${REPLACING_VERSIONS}; do
+		if ver_test "${v}" -lt 1.0.0_alpha2_p27; then
+			systemctl --root="${ROOT:-/}" --preset-mode=enable-only preset \
+				speakerguardd-v2-mic.service >/dev/null 2>&1 ||
+				ewarn "Enable speakerguardd-v2-mic.service"
+			break
+		fi
+	done
 
 	elog "speakerguardd v2 starts only on a qualified Mac whose kernel has the"
 	elog "v2 speaker interface; elsewhere the kernel keeps the speakers at its"

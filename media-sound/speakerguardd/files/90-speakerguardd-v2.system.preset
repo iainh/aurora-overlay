@@ -3,3 +3,5 @@
 enable speakerguardd-v2.service
 enable speakerguardd-v2-seat.path
 enable speakerguardd-v2-sleep.service
+# The built-in microphone's processed source; it has no speaker gate.
+enable speakerguardd-v2-mic.service

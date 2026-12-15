@@ -13,7 +13,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-boot/u-boot-aurora` | Aurora's U-Boot (`aurora-wip`). |
 | `sys-apps/aurora-scripts` | Aurora's trial-then-commit `update-aura` (`update-m1n1` links to it), its systemd commit and guard units, the dracut modules (vendor firmware, USB4, display, early KMS, peripherals), `aurora-harden-grub` and installkernel hooks. |
 | `media-libs/mesa`, `dev-util/mesa_clc` (`26.3.0_pre20261204`) | Aurora's Mesa fork (Gallium asahi, Vulkan Honeykrisp), pinned to match the kernel's DRM UAPI. |
-| `media-video/pipewire` (`-r100`) | PipeWire 1.6.11 with Aurora's 13 patches (`pipewire-speaker-graph` level 2). |
+| `media-video/pipewire` (`-r101`) | PipeWire 1.6.11 with Aurora's 16 patches (`pipewire-speaker-graph` level 3). |
 | `media-sound/speakerguardd` | speakerguardd v2: speaker protection as LV2 plugins in PipeWire's filter graph. |
 | `media-libs/aurora-audio`, `alsa-ucm-conf-aurora`, `bankstown-lv2`, `triforce-lv2`, `lsp-plugins` (`-r100`) | Aurora's audio configuration (microphones; no speaker graphs), UCM profiles and DSP plugins. |
 | `media-sound/alsa-utils` (`-r100`), `sys-apps/aurora-speaker-upgrade`, `app-arch/lzfse` | alsactl that skips locked controls, and the speaker stack upgrade tool. |
