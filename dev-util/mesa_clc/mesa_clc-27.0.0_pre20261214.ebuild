@@ -11,7 +11,7 @@ EAPI=8
 # Pin: alarm-aurora sources.json "mesa-aurora" (alarm-aurora commit
 # aac9dd2e954d), matched to the DRM UAPI of the pinned Aurora kernel.
 
-MESA_COMMIT="932669a560f1ffbcb5b00a3d3ca546f6d2759eec"
+MESA_COMMIT="b1866b40098ce17927a7673756095c72dc4e79dd"
 
 LLVM_COMPAT=( {18..23} )
 PYTHON_COMPAT=( python3_{12..15} )

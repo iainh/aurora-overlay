@@ -4,15 +4,17 @@
 EAPI=8
 
 # Aurora Silicon's Mesa fork (aurora-silicon/mesa), based on ::gentoo's
-# mesa-26.3.1 ebuild. The fork carries the Borealis asahi Gallium driver and
-# Honeykrisp Vulkan driver work for the M4 Pro (VIDEO_CARDS=asahi).
+# mesa-26.3.1 ebuild with mesa-9999's changes for 27.0 (Meson 1.7,
+# wayland-protocols 1.50, amd-options). The fork carries the Borealis asahi
+# Gallium driver and Honeykrisp Vulkan driver work for the M4 Pro
+# (VIDEO_CARDS=asahi).
 #
 # Pin: alarm-aurora sources.json "mesa-aurora" at ALARM_COMMIT; Aurora pins
 # this commit because it matches the DRM UAPI of the pinned kernel
 # (aurora-silicon/linux main, sys-kernel/aurora-kernel). Move them together.
 #
 # Changes from ::gentoo: source from the pinned fork snapshot (VERSION reads
-# 26.3.0-devel), alarm-aurora's RADV patch for 16 KiB CPU pages (PCIe eGPUs),
+# 27.0.0-devel), alarm-aurora's RADV patch for 16 KiB CPU pages (PCIe eGPUs),
 # the git SHA reported in driver strings, no live ebuild branch.
 #
 # Aurora's PKGBUILD builds two trees: GL/Vulkan without LLVM (asahi, radeonsi,
@@ -20,13 +22,14 @@ EAPI=8
 # intel_hasvk, nouveau) and Rusticl/lavapipe with LLVM. This ebuild builds one
 # tree; USE=-llvm gives the LLVM-free set, USE=llvm links LLVM into all.
 
-MESA_COMMIT="932669a560f1ffbcb5b00a3d3ca546f6d2759eec"
-ALARM_COMMIT="aac9dd2e954d46cbf588f04d8b61682c0a978881"
+MESA_COMMIT="b1866b40098ce17927a7673756095c72dc4e79dd"
+ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
 
 LLVM_COMPAT=( {18..23} )
 LLVM_OPTIONAL=1
 CARGO_OPTIONAL=1
 PYTHON_COMPAT=( python3_{12..15} )
+MESON_MIN_VER="1.7.0"
 
 inherit flag-o-matic linux-info llvm-r2 meson-multilib python-any-r1 toolchain-funcs
 
@@ -160,7 +163,7 @@ DEPEND="${RDEPEND}
 	video_cards_d3d12? ( >=dev-util/directx-headers-1.619.1[${MULTILIB_USEDEP}] )
 	valgrind? ( dev-debug/valgrind )
 	video_cards_virgl? ( vulkan? ( ~media-libs/venus-protocol-1.1.3 ) )
-	wayland? ( >=dev-libs/wayland-protocols-1.49 )
+	wayland? ( >=dev-libs/wayland-protocols-1.50 )
 	X? (
 		x11-libs/libXrandr[${MULTILIB_USEDEP}]
 		x11-base/xorg-proto
@@ -327,6 +330,10 @@ multilib_src_configure() {
 	use wayland && platforms+=",wayland"
 	emesonargs+=(-Dplatforms=${platforms#,})
 
+	local amd_options
+	use llvm && amd_options+="use-llvm"
+	emesonargs+=(-Damd-options=${amd_options})
+
 	if use video_cards_d3d12 ||
 	   use video_cards_nouveau ||
 	   use video_cards_r600 ||
@@ -435,7 +442,6 @@ multilib_src_configure() {
 		$(meson_feature unwind libunwind)
 		$(meson_feature vulkan display-info)
 		$(meson_feature zstd)
-		$(meson_use llvm amd-use-llvm)
 		$(meson_use sysprof)
 		$(meson_use cpu_flags_x86_sse2 sse2)
 		-Dvalgrind=$(usex valgrind auto disabled)
