@@ -20,7 +20,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-power/upower` (`1.91.5_p1`) | Aurora's UPower: charge limit and macsmc-battery estimates. |
 | `net-misc/networkmanager` (`-r100`) | NetworkManager 1.58.1 with Aurora's iwd patch: an activation requested before iwd's first scan waits for it instead of failing. |
 | `sys-firmware/avd-fw`, `media-libs/libva-v4l2-request-avd` | Hardware video: Aurora's open AVD firmware (built with the system's LLVM 23, not Aurora's LLVM 22) and its VA-API driver for AVD decoding and AVE encoding. |
-| `sys-apps/aurora-system-fixes` | The hardware settings of Aurora's aurora-system-fixes: PCIe ASPM substates, no realtime CPU utilization floor, Wi-Fi power save, host-played trackpad clicks, a reboot watchdog within the Apple watchdog's range and Neural Engine permissions; enables Bluetooth. |
+| `sys-apps/aurora-system-fixes` | The hardware settings of Aurora's aurora-system-fixes: PCIe ASPM substates, no realtime CPU utilization floor, Wi-Fi power save, host-played trackpad clicks, a reboot watchdog within the Apple watchdog's range, Neural Engine permissions and 2 MiB transparent huge pages; enables Bluetooth. |
 | `sys-apps/aurora-bless` | Startup disk selection; NVRAM, Bluetooth, Wi-Fi sync and panel brightness by USE flag. |
 | `sys-auth/libfprint` (`1.94.100`), `sys-auth/fprintd` (`-r100`) | Fingerprint stack with Aurora's Secure Enclave Touch ID driver. |
 | `sys-apps/aurora-sep`, `aurora-touchid-rearm`, `aurora-xart`, `sys-auth/aurora-fido` | Secure Enclave userspace, Touch ID re-arm, xART tools and FIDO; LUKS and SSH security keys by USE flag. |
