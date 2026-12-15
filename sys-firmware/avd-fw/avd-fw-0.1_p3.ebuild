@@ -4,7 +4,7 @@
 EAPI=8
 
 # Aurora's open firmware for the Apple Video Decoder's Cortex-M3, at the
-# commit alarm-aurora's avd-fw 0.1.aurora4-2 builds (7d6326c). The kernel's
+# commit alarm-aurora's avd-fw 0.1.aurora4-3 builds (262ab47). The kernel's
 # AVD driver loads apple/avd-fw-v<version>-t<tier>.bin and does not probe
 # without it.
 #
@@ -14,7 +14,7 @@ EAPI=8
 #
 # PV: 0.1, _p alarm-aurora's pkgrel.
 
-AVD_FW_COMMIT="c5c9d7a7f8857556f006814e48a883783b21d5b0"
+AVD_FW_COMMIT="23240ad07345073ae6e12a0323a23418e0664fe2"
 LLVM_COMPAT=( 23 )
 
 inherit llvm-r2
