@@ -5,9 +5,10 @@ EAPI=8
 
 # Aurora's asahi-audio fork (aurora-silicon/asahi-audio at AUDIO_COMMIT, the
 # aurora-audio pin in alarm-aurora's sources.json), packaged as alarm-aurora's
-# aurora-audio 4.1.aurora2-26: the built-in microphone DSP graphs, headphone
+# aurora-audio 4.1.aurora2-29: the built-in microphone DSP graphs, headphone
 # jack and card routing rules, period-interrupt scheduling for the speaker PCMs
-# (99-aurora-speaker-irq.conf), and aurora-speaker-stack.
+# (99-aurora-speaker-irq.conf), PipeWire's graph quantum capped at 1024 frames
+# (90-aurora-max-quantum.conf), and aurora-speaker-stack.
 #
 # Speakers: Aurora's 0001-install-no-speaker-graphs.patch installs no Asahi
 # speaker graph, speaker FIR or raw speaker volume lock for any Mac.
@@ -24,8 +25,8 @@ EAPI=8
 #
 # PV: asahi-audio 4.1, _p alarm-aurora's pkgrel.
 
-AUDIO_COMMIT="a7e71f78d45f919e3e75f720f13320fa1989ff62"
-ALARM_COMMIT="7d6326c4c22d692dbbe10d8ddaef242e5480ca63"
+AUDIO_COMMIT="5c213d0323b8fdc298e44f91ca46b512ec4a7b1d"
+ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
 PYTHON_COMPAT=( python3_{12..14} )
 
 inherit python-single-r1
@@ -70,10 +71,6 @@ ALARM="${WORKDIR}/alarm-aurora-${ALARM_COMMIT}/packages/aurora-audio"
 
 PATCHES=(
 	"${ALARM}"/0001-install-no-speaker-graphs.patch
-	# asahi-audio#57: never restore a stored "off" profile on the Mac cards,
-	# and fix asahi-jack-switch.lua's node-removed hook, which crashed after
-	# the first unplug and stopped later plugs from switching to the jack.
-	"${ALARM}"/0003-wireplumber-never-restore-a-stored-off-profile.patch
 )
 
 src_install() {
@@ -87,12 +84,17 @@ src_install() {
 		"${ED}"/usr/share/wireplumber/wireplumber.conf.d/99-asahi.conf; then
 		die "99-asahi.conf still creates or locks a speaker path"
 	fi
+	# asahi-audio#57: never restore a stored "off" profile on the Mac cards.
 	grep -qF 'session.dont-restore-off-profile = true' \
 		"${ED}"/usr/share/wireplumber/wireplumber.conf.d/99-asahi.conf ||
-		die "99-asahi.conf lacks the jack fix (0003)"
+		die "99-asahi.conf lacks the jack fix (asahi-audio#57)"
 
 	insinto /usr/share/wireplumber/wireplumber.conf.d
 	doins "${ALARM}"/99-aurora-speaker-irq.conf
+	# 2048-frame clients no longer raise the graph quantum and starve
+	# low-buffer playback.
+	insinto /usr/share/pipewire/pipewire.conf.d
+	doins "${ALARM}"/90-aurora-max-quantum.conf
 
 	python_doscript "${ALARM}"/aurora-speaker-stack
 	doman "${ALARM}"/aurora-speaker-stack.8

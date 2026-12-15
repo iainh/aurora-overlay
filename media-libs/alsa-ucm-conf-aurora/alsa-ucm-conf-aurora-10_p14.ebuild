@@ -5,16 +5,15 @@ EAPI=8
 
 # Aurora's alsa-ucm-conf-asahi fork (aurora-silicon/alsa-ucm-conf-asahi at
 # UCM_COMMIT, the alsa-ucm-conf-aurora pin in alarm-aurora's sources.json):
-# Asahi's UCM profiles plus the J616s and J700 (MacBook Neo) cards, with
-# alarm-aurora's backport of alsa-ucm-conf-asahi#43 (cs42l84/HiFi-jack.conf
-# parks the Speaker Playback Mux on Secondary, so a jack profile never routes
-# headphone playback to unprotected speakers). Replaces ::asahi's
+# Asahi's UCM profiles plus the J616s and J700 (MacBook Neo) cards and the
+# AOP microphone. cs42l84/HiFi-jack.conf parks the Speaker Playback Mux on
+# Secondary (alsa-ucm-conf-asahi#43), so a jack profile never routes headphone
+# playback to unprotected speakers. Replaces ::asahi's
 # media-libs/alsa-ucm-conf-asahi, as Arch's conflicts=() does.
 #
-# PV: alsa-ucm-conf-asahi 10, _p alarm-aurora's pkgrel (10.aurora2-11).
+# PV: alsa-ucm-conf-asahi 10, _p alarm-aurora's pkgrel (10.aurora2-14).
 
-UCM_COMMIT="efcf20d5e72af5d7f65b422483c5aef251f0b975"
-ALARM_COMMIT="7d6326c4c22d692dbbe10d8ddaef242e5480ca63"
+UCM_COMMIT="8a44b54f2c10495f3b123d741dfc54e75dfd950f"
 
 DESCRIPTION="Aurora ALSA UCM profiles for Apple Silicon Macs"
 HOMEPAGE="
@@ -24,8 +23,6 @@ HOMEPAGE="
 SRC_URI="
 	https://github.com/aurora-silicon/alsa-ucm-conf-asahi/archive/${UCM_COMMIT}.tar.gz
 		-> ${P}.tar.gz
-	https://github.com/aurora-silicon/alarm-aurora/archive/${ALARM_COMMIT}.tar.gz
-		-> alarm-aurora-${ALARM_COMMIT:0:12}.tar.gz
 "
 S="${WORKDIR}/alsa-ucm-conf-asahi-${UCM_COMMIT}"
 
@@ -39,15 +36,19 @@ RDEPEND="
 	media-libs/alsa-ucm-conf
 "
 
-PATCHES=(
-	"${WORKDIR}"/alarm-aurora-${ALARM_COMMIT}/packages/alsa-ucm-conf-aurora/0001-macaudio-cs42l84-HiFi-jack-park-the-speaker-mux-on-Secondary.patch
-)
-
 src_install() {
 	# alarm-aurora's check()
 	grep -qF "cset \"name='Speaker Playback Mux' 'Secondary'\"" \
 		ucm2/conf.d/macaudio/cs42l84/HiFi-jack.conf ||
 		die "cs42l84/HiFi-jack.conf does not park the speaker mux"
+	local f
+	for f in cs42l83/Headphones.conf cs42l84/Headphones.conf cs42l84/HiFi-jack.conf; do
+		grep -qF 'Comment "External Headphones"' ucm2/conf.d/macaudio/${f} ||
+			die "macaudio/${f} does not name the jack External Headphones"
+	done
+	for f in aop_audio.conf mic/HiFi.conf; do
+		[[ -s ucm2/conf.d/aop_audio/${f} ]] || die "aop_audio/${f} is missing"
+	done
 
 	insinto /usr/share/alsa
 	doins -r ucm2
