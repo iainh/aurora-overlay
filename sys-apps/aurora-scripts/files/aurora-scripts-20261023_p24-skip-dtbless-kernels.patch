@@ -1,0 +1,177 @@
+Skip kernels without device trees as Stage 2 DTB sources
+
+alarm-aurora's update-aura 20261023-14 (1e7d862) skipped installed
+kernels without /usr/lib/modules/<release>/dtbs as DTB sources when
+another kernel provides them, still checking their images and DT ABI
+generations. 20261023-19 (1fcf467) dropped that, so every image GRUB
+can boot needs its own device trees.
+
+Gentoo beside Aurora ALARM shares ALARM's /boot, where ALARM's
+/boot/vmlinuz-linux-aurora has its device trees in ALARM's root, not
+here. Without the skip, update-aura refuses every Stage 2 update on
+such a system. This restores 20261023-14's behaviour and tests.
+
+Binary files a/packages/update-aura/__pycache__/bootchain.cpython-314.pyc and b/packages/update-aura/__pycache__/bootchain.cpython-314.pyc differ
+Binary files a/packages/update-aura/__pycache__/bootchain_arch.cpython-314.pyc and b/packages/update-aura/__pycache__/bootchain_arch.cpython-314.pyc differ
+Binary files a/packages/update-aura/__pycache__/test_bootchain_arch.cpython-314.pyc and b/packages/update-aura/__pycache__/test_bootchain_arch.cpython-314.pyc differ
+--- a/bootchain_arch.py
++++ b/bootchain_arch.py
+@@ -35,12 +35,15 @@
+ class ArchUpdate(bootchain.Update):
+     def __init__(self, root=Path('/'), env=None, allow_downgrade=False):
+         super().__init__(root, env, allow_downgrade)
++        self._dtb_only_images = None
+         # A pacman hook cannot take arguments: AURORA_STAGE2_ALLOW_DOWNGRADE=1
+         # allows one downgrade run, as `update-aura --allow-downgrade` does.
+         if self.env.get('AURORA_STAGE2_ALLOW_DOWNGRADE') == '1':
+             self.allow_downgrade = True
+ 
+     def kernel_images(self):
++        if self._dtb_only_images is not None:
++            return dict(self._dtb_only_images)
+         modules = {p.parent.name: p for p in self.path('/usr/lib/modules').glob('*/vmlinuz')}
+         for version in modules:
+             self.validate_version(version)
+@@ -50,9 +53,9 @@
+             if pkgbase.is_file():
+                 pkgbases.add(pkgbase.read_text().strip())
+         images = dict(modules)
+-        # GRUB boots every /boot/vmlinuz-<pkgbase> mkinitcpio left there. One
+-        # whose package is gone has no provable device trees, so it is checked
+-        # (and refused) like Fedora's orphaned boot entries, never skipped.
++        # GRUB boots every /boot/vmlinuz-<pkgbase> mkinitcpio left there. Keep
++        # track of images without a package so DT ABI generation checks cover
++        # them too.
+         for p in self.path('/boot').glob('vmlinuz-*'):
+             name = p.name.removeprefix('vmlinuz-')
+             if name not in pkgbases:
+@@ -72,8 +75,29 @@
+         raise Refused(f'kernel {version} has no DTB directory')
+ 
+     def plan(self):
++        all_images = self.kernel_images()
++        with_dtbs = {version: image for version, image in all_images.items()
++                     if self.path(f'/usr/lib/modules/{version}/dtbs').is_dir()}
++        without_dtbs = {version: image for version, image in all_images.items()
++                        if version not in with_dtbs}
++        # Skip kernels lacking /usr/lib/modules/<ver>/dtbs (such as locally
++        # built kernels installed without dtbs, or another OS's kernel in a
++        # shared /boot) as DTB sources when another installed kernel provides
++        # dtbs, while still checking their images and DT ABI generations.
++        # Adding a kernel without dtbs or having no kernel with dtbs at all
++        # still refuses.
++        skip_dtbless = bool(with_dtbs and without_dtbs and
++                            not (self.action == 'add' and self.version in without_dtbs))
++        extra_generations = {}
++        if skip_dtbless:
++            for version, image in without_dtbs.items():
++                if not image.is_file():
++                    raise Refused(f'kernel image missing for {version}')
++                extra_generations[version] = self.generation(version)
+         try:
+-            return super().plan()
++            if skip_dtbless:
++                self._dtb_only_images = with_dtbs
++            result = super().plan()
+         except Refused as error:
+             message = str(error)
+             if 'sudo dnf remove ' not in message:
+@@ -85,6 +109,25 @@
+             message = (message[:match.start()] + f'`sudo pacman -R $(pacman -Qqo {paths})`' +
+                        message[match.end():]).replace('Stage 2 and /boot/dtb are kept', 'Stage 2 is kept')
+             raise Refused(message) from None
++        finally:
++            self._dtb_only_images = None
++        if skip_dtbless:
++            older_extra = sorted(v for v in without_dtbs
++                                 if extra_generations[v] < self.selected_generation)
++            if older_extra:
++                kernels = ', '.join(f'{v} (generation {extra_generations[v]})' for v in older_extra)
++                paths = ' '.join(f"'/{without_dtbs[v].relative_to(self.root)}'" for v in older_extra)
++                raise Refused(
++                    f'selected DTBs use DT ABI generation {self.selected_generation}, but retained kernels '
++                    f'{kernels} require an older generation. Stage 2 is kept. '
++                    f'After verifying a working compatible fallback, remove {paths} '
++                    f'and run `sudo update-aura` again. '
++                    'No fallback kernel is removed automatically.')
++            for version in sorted(without_dtbs):
++                print(f'update-aura: kernel {version} has no /usr/lib/modules/{version}/dtbs; '
++                      f'skipping as DTB source (DT ABI generation {extra_generations[version]} kept)',
++                      file=sys.stderr)
++        return result
+ 
+     def apply(self):
+         selected, _source, _own, payload = self.plan()
+--- a/test_bootchain_arch.py
++++ b/test_bootchain_arch.py
+@@ -146,10 +146,45 @@
+             self.apply()
+         self.unchanged()
+ 
+-    def test_kernel_without_dtbs_refuses(self):
+-        self.kernel('7.3.0-1-1-ARCH')
++    def test_local_kernel_without_dtbs_allows_stage2_update_on_same_generation(self):
++        blob = self.kernel('7.3.0-1-1-ARCH', 5, pkgbase='linux-aurora').read_bytes()
++        # A locally built kernel (even sorting newer) without /usr/lib/modules/<ver>/dtbs
++        # must not block Stage 2 updates when an installed kernel provides dtbs on the
++        # same DT ABI generation.
++        self.put('/usr/lib/modules/7.4.0-local/vmlinuz', b'local kernel')
++        self.apply()
++        self.assertTrue(self.target.read_bytes().startswith(b'AURA' + blob))
++
++    def test_only_kernel_without_dtbs_still_refuses(self):
++        self.put('/usr/lib/modules/7.4.0-local/vmlinuz', b'no trees')
++        with self.assertRaisesRegex(bootchain.Refused, '7.4.0-local has no DTB directory'):
++            self.apply()
++        self.unchanged()
++
++    def test_add_action_kernel_without_dtbs_refuses(self):
++        self.kernel('7.3.0-1-1-ARCH', pkgbase='linux-aurora')
+         self.put('/usr/lib/modules/7.4.0-1-1-ARCH/vmlinuz', b'no trees')
++        env = dict(self.env, AURORA_KERNEL_ACTION='add', AURORA_KERNEL_VERSION='7.4.0-1-1-ARCH')
+         with self.assertRaisesRegex(bootchain.Refused, '7.4.0-1-1-ARCH has no DTB directory'):
++            arch.ArchUpdate(self.root, env).apply()
++        self.unchanged()
++
++    def test_local_kernel_without_dtbs_still_enforces_dt_abi_generation(self):
++        self.kernel('7.3.0-1-1-ARCH', 5, generation=2, pkgbase='linux-aurora')
++        self.put('/usr/lib/modules/7.4.0-local/vmlinuz', b'local kernel')
++        with self.assertRaisesRegex(bootchain.Refused, r'7\.4\.0-local \(generation 1\)'):
++            self.apply()
++        self.unchanged()
++
++    def test_local_kernel_without_dtbs_still_refuses_explicit_older_or_invalid_dtb_abi(self):
++        self.kernel('7.3.0-1-1-ARCH', 5, generation=1, pkgbase='linux-aurora')
++        self.put('/usr/lib/modules/7.2.0-local/vmlinuz', b'local kernel')
++        self.put('/usr/lib/modules/7.2.0-local/dtb-abi', b'0\n')
++        with self.assertRaisesRegex(bootchain.Refused, r'7\.2\.0-local \(generation 0\)'):
++            self.apply()
++        self.unchanged()
++        self.put('/usr/lib/modules/7.2.0-local/dtb-abi', b'bogus\n')
++        with self.assertRaisesRegex(bootchain.Refused, 'invalid DT ABI generation'):
+             self.apply()
+         self.unchanged()
+ 
+@@ -160,10 +195,18 @@
+             self.apply()
+         self.unchanged()
+ 
+-    def test_boot_image_without_its_package_is_not_ignored(self):
+-        self.kernel('7.3.0-1-1-ARCH', pkgbase='linux-aurora')
+-        self.put('/boot/vmlinuz-linux-gone', b'a kernel GRUB still offers')
+-        with self.assertRaisesRegex(bootchain.Refused, 'linux-gone has no DTB directory'):
++    def test_boot_image_without_its_package_allows_same_generation_and_refuses_later(self):
++        blob = self.kernel('7.3.0-1-1-ARCH', 5, generation=1, pkgbase='linux-aurora').read_bytes()
++        self.put('/boot/vmlinuz-linux-local', b'a local kernel GRUB offers')
++        self.apply()
++        self.assertTrue(self.target.read_bytes().startswith(b'AURA' + blob))
++        # A generation bump is still refused while the dtb-less /boot image remains.
++        shutil.rmtree(self.root / 'usr/lib/modules/7.3.0-1-1-ARCH')
++        (self.root / 'boot/vmlinuz-linux-aurora').unlink()
++        self.target.write_bytes(b'GOOD-STAGE2')
++        self.backup.write_bytes(b'OLDER-STAGE2')
++        self.kernel('7.4.0-1-1-ARCH', 7, generation=2, pkgbase='linux-aurora')
++        with self.assertRaisesRegex(bootchain.Refused, r'linux-local \(generation 1\)'):
+             self.apply()
+         self.unchanged()
+ 

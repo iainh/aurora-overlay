@@ -8,9 +8,10 @@ EAPI=8
 # - asahi-alarm's asahi-scripts tag (ESP lookup and the dracut modules that
 #   load the Mac's vendor firmware from the ESP);
 # - Aurora's trial-then-commit Stage 2 updater, alarm-aurora's update-aura
-#   with fedora-aurora's bootchain.py and its Arch layout (bootchain_arch.py),
-#   unchanged: a dist-kernel installs /usr/lib/modules/<release>/{vmlinuz,dtbs,
-#   dtb-abi} as Arch's linux-aurora does;
+#   with fedora-aurora's bootchain.py and its Arch layout (bootchain_arch.py):
+#   a dist-kernel installs /usr/lib/modules/<release>/{vmlinuz,dtbs,dtb-abi}
+#   as Arch's linux-aurora does. bootchain_arch.py again skips kernels
+#   without device trees as DTB sources, as update-aura 20261023-14 did;
 # - debian-aurora's dracut modules: the USB4 router, the display chain, early
 #   KMS, and the peripheral firmware admission;
 # - aurora-platform's aurora-harden-grub, which keeps GRUB's lookups on the
@@ -80,6 +81,12 @@ PLATFORM="${WORKDIR}/aurora-platform-${PLATFORM_COMMIT}"
 
 src_prepare() {
 	default
+	# Kernels without device trees here, such as ALARM's in a /boot shared
+	# with it, are skipped as DTB sources again instead of refusing every
+	# Stage 2 update; their DT ABI generations still count.
+	pushd "${ALARM}/update-aura" >/dev/null || die
+	eapply "${FILESDIR}"/${P}-skip-dtbless-kernels.patch
+	popd >/dev/null || die
 	# Aurora's ESP lookup, which reads aurora,efi-system-partition first.
 	cp "${ALARM}/update-aura/functions.sh" functions.sh || die
 	# Its UUID reader runs tr and head in the initramfs, which dracut only
