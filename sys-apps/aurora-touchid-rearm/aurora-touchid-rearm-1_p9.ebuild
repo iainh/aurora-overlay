@@ -7,7 +7,7 @@ EAPI=8
 # require_password_after_boot (/etc/aurora/touchid.conf) at boot:
 # aurora-sep-userspace's touchid-rearm (pam_aurora_touchid.so, a socket-
 # activated helper and aurora-touchid-boot.service), built as alarm-aurora's
-# aurora-touchid-rearm 1-8 builds it. PV: pkgver, _p the pkgrel.
+# aurora-touchid-rearm 1-9 builds it. PV: pkgver, _p the pkgrel.
 #
 # Pin: alarm-aurora sources.json "aurora-touchid-rearm".
 #
@@ -16,7 +16,7 @@ EAPI=8
 # /usr/lib/pam.d. The module only acts once listed in system-auth, which
 # sys-apps/aurora-sep's touchid-pam does (see that package).
 
-SEP_COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"
+SEP_COMMIT="9f762250c4edd43a7193955bfad346a1268cf93a"
 
 PYTHON_COMPAT=( python3_{12..14} )
 

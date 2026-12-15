@@ -8,7 +8,8 @@ EAPI=8
 # SDP resolution and reconnect units for btsync, NetworkManager units for
 # wifisync, and aurora-panel-nits, which shares the panel brightness with the
 # boot loader. alarm-aurora builds it as the split package aurora-bless; this
-# ebuild builds the parts selected by USE. Pin from alarm-aurora sources.json.
+# ebuild builds the parts selected by USE. Pin from alarm-aurora sources.json
+# (0.4.4.aurora7-2; PV: 0.4.4, _p the pkgrel).
 # Like alarm-aurora, the asahi-* names are kept as symlinks.
 
 CRATES="
@@ -66,7 +67,7 @@ RUST_MIN_VER="1.74.0"
 
 inherit cargo linux-info systemd udev
 
-COMMIT="8cbf35282c2170d7cdf7a805d803189d2b8e5954"
+COMMIT="11536fecd30b9005aa88943c54d7796f8565c84f"
 
 DESCRIPTION="Apple Silicon startup disk selector and NVRAM tools with Neo NVRAM support"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-bless"

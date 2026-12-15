@@ -5,7 +5,7 @@ EAPI=8
 
 # Aurora's Secure Enclave integration, from alarm-aurora at ALARM_COMMIT:
 #
-# - packages/aurora-sep (pkgver 1, pkgrel 31; PV is 1_p31): the loader that
+# - packages/aurora-sep (pkgver 1, pkgrel 32; PV is 1_p32): the loader that
 #   brings up the apple_sep module once /var is mounted, Touch ID readiness,
 #   the calibration setup (aurora-touchid-setup, extract-mesa-calibration),
 #   the fprintd, logind, sleep and suspend drop-ins, and touchid-pam;
@@ -24,8 +24,8 @@ EAPI=8
 # - aurora-xart provides `aurora-xart reset-touchid`, which the loader names
 #   as the way to start Touch ID over.
 
-ALARM_COMMIT="aac9dd2e954d46cbf588f04d8b61682c0a978881"
-SEP_COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"
+ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
+SEP_COMMIT="9f762250c4edd43a7193955bfad346a1268cf93a"
 
 PYTHON_COMPAT=( python3_{12..14} )
 

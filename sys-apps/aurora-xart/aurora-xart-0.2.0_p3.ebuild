@@ -6,8 +6,9 @@ EAPI=8
 # Inspect and manage Aurora's Linux-side Secure Enclave and xART state (the
 # Touch ID keybag and xART guard list), like xartutil on macOS.
 # `aurora-xart reset-touchid` is the documented way to start Touch ID over.
-# Pinned as alarm-aurora's aurora-xart 0.2.0-2 (sources.json).
-XART_COMMIT="3b5f10d809ec65a247bc7de1babcc803ed23cc22"
+# Pinned as alarm-aurora's aurora-xart 0.2.0-3 (sources.json). PV: pkgver, _p
+# the pkgrel.
+XART_COMMIT="38081795d4e95d262f5117be8a36fadcccb5af99"
 
 PYTHON_COMPAT=( python3_{12..14} )
 
