@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's steam launcher for Valve's native ARM64 Linux client. The first start installs the client for the user from Valve's CDN, checked against Valve's manifest, and every start runs it and its games in a 4 KiB page process tree through userpages. With app-emulation/aurora-proton installed it prepares Aurora Proton for Windows games. Also installs aurora-play, a launcher for installed games with a MangoHud switch.
+	</longdescription>
+	<use>
+		<flag name="gamemode">Register each game's processes with <pkg>games-util/gamemode</pkg> while it runs</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-steam-native</remote-id>
+	</upstream>
+</pkgmetadata>

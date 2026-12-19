@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		userpages runs a program, and every program it starts, with 4K userspace pages on the Aurora kernel's 16K-page kernel, for software that assumes 4K pages such as FEX, Valve's ARM64 Steam client and Proton. Other processes keep 16K pages.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/linux</remote-id>
+	</upstream>
+</pkgmetadata>

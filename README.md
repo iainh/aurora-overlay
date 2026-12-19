@@ -24,6 +24,9 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-apps/aurora-bless` | Startup disk selection; NVRAM, Bluetooth, Wi-Fi sync and panel brightness by USE flag. |
 | `sys-auth/libfprint` (`1.94.100`), `sys-auth/fprintd` (`-r100`) | Fingerprint stack with Aurora's Secure Enclave Touch ID driver. |
 | `sys-apps/aurora-sep`, `aurora-touchid-rearm`, `aurora-xart`, `sys-auth/aurora-fido` | Secure Enclave userspace, Touch ID re-arm, xART tools and FIDO; LUKS and SSH security keys by USE flag. |
+| `sys-apps/aurora-userpages` | `userpages`, from the kernel tree: runs a program and everything it starts with 4K userspace pages, which Valve's ARM64 Steam client, FEX and most games assume. |
+| `games-util/aurora-steam-native` | `steam` and `aurora-play`: Valve's native ARM64 client, installed per user on the first start and run in a 4K page process tree. Needs Mesa with `VIDEO_CARDS=zink` for its browser. |
+| `app-emulation/aurora-proton` (`11.9_p7`) | Aurora Proton: GE-Proton11-9 (aarch64) with Aurora's rebuilt ntdll and winepulse, its FEX Wine libraries for x86 Windows games and ARM64X vkd3d-proton with the Borealis patches. `steam` prepares it per user on its next start. |
 | `sys-apps/aurora-meta` | The boot chain, GRUB, linux-firmware, aurora-system-fixes and hardware video; USE `+mesa +audio +upower bless touchid` for the rest. |
 
 Requirements: a merged-usr systemd profile (`default/linux/arm64/23.0/.../systemd`), `ACCEPT_KEYWORDS="~arm64"`, Rust (`dev-lang/rust-bin` is enough) with USE `rust-src rustfmt` for the kernel and `RUST_SYSROOTS="aarch64_unknown_none"` in `make.conf`, which provides the `aarch64-unknown-none-softfloat` std aura is built for, and installkernel with `dracut grub`. The [gentoo-aurora](https://github.com/iainh/gentoo-aurora) repository has the Portage configuration and the install procedure.
@@ -41,7 +44,7 @@ priority = 100
 
 The forks of ::gentoo packages (mesa, mesa_clc, pipewire, lsp-plugins, alsa-utils, upower, networkmanager, libfprint, fprintd) need the ::gentoo copies masked; gentoo-aurora's `portage/package.mask/aurora` does that.
 
-Not packaged: Aurora's desktop forks (kwin, mutter, iwd, plymouth and others), its NetworkManager Wake-on-LAN patch, camera-denoise, kbd-light, FEX.
+Not packaged: Aurora's desktop forks (kwin, mutter, iwd, plymouth and others), its NetworkManager Wake-on-LAN patch, camera-denoise, kbd-light, and FEX outside Proton (`fex-emu`, for x86 Linux programs and Steam's x86 Linux games), with its guest Mesa.
 
 ## Status
 

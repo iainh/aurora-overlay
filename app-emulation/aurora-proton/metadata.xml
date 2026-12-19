@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's replacements for GE-Proton's native ARM64 build: Wine's ntdll.so and winepulse.so with Aurora's SVE/SME signal-record guard, FEX's Wine libraries from Aurora's fork, which translate Windows games' x86 code, and ARM64X vkd3d-proton with Aurora's Borealis patches. games-util/aurora-steam-native applies them to a per-user copy of the pinned GE release, which it downloads and checks on first start.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/alarm-aurora</remote-id>
+	</upstream>
+</pkgmetadata>
