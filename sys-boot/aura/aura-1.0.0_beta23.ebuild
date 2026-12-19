@@ -32,8 +32,10 @@ declare -A GIT_CRATES=(
 RUST_MIN_VER="1.99.0"
 # aura is a bare-metal image: it needs the aarch64-unknown-none-softfloat std.
 RUST_REQ_USE="rust_sysroots_aarch64_unknown_none"
+# The ESP Stage 2 build packs its log strings with tools/pack_logs.py.
+PYTHON_COMPAT=( python3_{12..14} )
 
-inherit cargo
+inherit cargo python-any-r1
 
 MY_PV=${PV/_beta/b}
 
@@ -53,6 +55,7 @@ KEYWORDS="~arm64"
 RESTRICT="strip"
 
 BDEPEND="
+	${PYTHON_DEPS}
 	llvm-core/clang
 	llvm-core/lld
 	llvm-core/llvm
@@ -65,6 +68,11 @@ RDEPEND="
 "
 
 QA_PREBUILT="usr/lib/aurora-boot/aura.bin"
+
+pkg_setup() {
+	python-any-r1_pkg_setup
+	rust_pkg_setup
+}
 
 src_prepare() {
 	local target="$(rustc --print sysroot)/lib/rustlib/aarch64-unknown-none-softfloat"

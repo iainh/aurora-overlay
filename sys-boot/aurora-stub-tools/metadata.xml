@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's tools for upgrading an Apple Silicon Mac's Aurora boot stub and Stage 1 from Linux: aurora-stub, which stages and finishes stub upgrades; apfuse, which inspects and resizes APFS containers; and aurora-upgrade, which runs the upgrade and prepares the Recovery visit. Installs the beta channel's Stage 1 metadata keys, as Aurora's Testing packages do.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/apfs</remote-id>
+		<remote-id type="github">aurora-silicon/aurora-installer</remote-id>
+	</upstream>
+</pkgmetadata>

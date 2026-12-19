@@ -21,10 +21,10 @@ EAPI=8
 # PV: asahi-scripts tag, _p alarm-aurora's update-aura pkgrel.
 
 ASAHI_SCRIPTS_PV=${PV%_p*}
-ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
+ALARM_COMMIT="3f23a485ec6ebd585761db7bd93c22726cc3fc4f"
 DEBIAN_COMMIT="a72623f0e3c70b407d5680339b375dc33d3d9e24"
 # aurora-silicon/aurora-platform (alarm-aurora's aurora-firstboot pin)
-PLATFORM_COMMIT="f7123d2206302dcad092262823fc374973e72c84"
+PLATFORM_COMMIT="5d899997d3526d0d99be4193f4b7453ae4c7657c"
 
 PYTHON_COMPAT=( python3_{12..14} )
 
@@ -55,7 +55,7 @@ RESTRICT="!test? ( test )"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 # The Stage 2 commit and guard are systemd units, and the initramfs is a
-# systemd dracut initramfs.
+# systemd dracut initramfs. The upgrade offer names aurora-stub's commands.
 RDEPEND="
 	${PYTHON_DEPS}
 	!sys-apps/asahi-scripts
@@ -65,6 +65,7 @@ RDEPEND="
 	sys-apps/dtc
 	sys-apps/systemd
 	sys-apps/util-linux
+	sys-boot/aurora-stub-tools
 	sys-kernel/dracut
 	sys-kernel/installkernel[dracut]
 "
@@ -135,6 +136,10 @@ src_install() {
 	# aurora-secboot stage1 build --enforce looks for this marker.
 	insinto /usr/share/aurora
 	newins - stage2-sign-hook < /dev/null
+	# A login reminder when this Mac's boot stub, Stage 1 or Stage 2 is older
+	# than the release Aurora pairs them with; aurora-stub-tools upgrades them.
+	insinto /etc/profile.d
+	doins "${scripts}/aurora-upgrade-offer.sh"
 
 	# debian-aurora's initramfs modules (alarm-aurora's mkinitcpio hooks, for dracut).
 	local dracut=/usr/lib/dracut/modules.d boot="${DEBIAN}/aurora-boot/dracut"
@@ -194,4 +199,9 @@ pkg_postinst() {
 	elog "AURORA_HARDEN_GRUB=1 in /etc/default/update-m1n1 and run"
 	elog "/usr/lib/aurora/aurora-harden-grub --flavor arch; kernel updates then"
 	elog "reapply it after grub-mkconfig."
+
+	# Show the upgrade offer once, as alarm-aurora's update-aura.install does.
+	if [[ -z ${ROOT} ]]; then
+		( AURORA_OFFER_FORCE=1 . "${EROOT}"/etc/profile.d/aurora-upgrade-offer.sh ) || :
+	fi
 }

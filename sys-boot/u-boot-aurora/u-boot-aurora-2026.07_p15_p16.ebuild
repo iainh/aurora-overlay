@@ -4,9 +4,13 @@
 EAPI=8
 
 # Aurora Silicon's U-Boot (aurora-wip), pinned as alarm-aurora's uboot-aurora
-# 2026.07.aurora15-6 (PV: _p version, _p pkgrel). Its device trees come from
+# 2026.07.aurora15-16 (PV: _p version, _p pkgrel). Its device trees come from
 # sys-kernel/aurora-kernel.
-UBOOT_COMMIT="870bd78147ddbce0f8ef2e3aceb05f099df3835b"
+UBOOT_COMMIT="2b7cca5bb0c88cfc0a2c5a6da91d593c88521a82"
+# The commit's committer time. update-aura orders U-Boot images by the source
+# key in their version, -aurora-src.<UTC commit time>-g<commit>, and holds
+# a U-Boot without one, so build it in as uboot-aurora does from git.
+UBOOT_COMMIT_EPOCH=1797539511
 
 inherit toolchain-funcs
 
@@ -34,8 +38,20 @@ RDEPEND="
 	!sys-boot/u-boot
 	>=sys-apps/aurora-scripts-20261023_p24
 "
+# This U-Boot needs a kernel that keeps the live MTP mappings on DART v2.4
+# (linux#6264); uboot-aurora requires linux-aurora 7.3.0.aurora1-71. The
+# kernel depends on U-Boot, so pull it in afterwards.
+PDEPEND=">=sys-kernel/aurora-kernel-7.3.0_p20261219"
 
 QA_PREBUILT="usr/lib/aurora-boot/u-boot-nodtb.bin"
+
+src_prepare() {
+	default
+	# Replaces the -g<commit> U-Boot adds in a git checkout (setlocalversion).
+	printf -- '-aurora-src.%s-g%.12s\n' \
+		"$(TZ=UTC0 date -d "@${UBOOT_COMMIT_EPOCH}" +%Y%m%d%H%M%S)" "${UBOOT_COMMIT}" \
+		> .scmversion || die
+}
 
 src_configure() {
 	tc-export_build_env
@@ -48,6 +64,8 @@ src_configure() {
 src_compile() {
 	# lld writes a wrong image size into the header.
 	tc-ld-force-bfd
+	# The banner's build date is the source's, as in uboot-aurora.
+	local -x SOURCE_DATE_EPOCH=${UBOOT_COMMIT_EPOCH}
 	# OpenSSL 4 dropped the ENGINE API the host image tools still call; the
 	# stubs keep them building (alarm-aurora uboot-aurora).
 	emake \

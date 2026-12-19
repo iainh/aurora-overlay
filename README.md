@@ -6,12 +6,13 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 
 | Package | What it is |
 | --- | --- |
-| `sys-kernel/aurora-kernel` | aurora-silicon/linux `main`, built as a distribution kernel with Aurora's own config (clang/lld, Rust on LLVM 23). Installs `/usr/lib/modules/<release>/{dtbs,dtb-abi}` for update-aura. |
+| `sys-kernel/aurora-kernel` | aurora-silicon/linux `rtb-1`, built as a distribution kernel with Aurora's own config (clang/lld, Rust on LLVM 23). Installs `/usr/lib/modules/<release>/{dtbs,dtb-abi}` for update-aura. |
 | `virtual/dist-kernel` | Points module packages at `aurora-kernel`. |
 | `dev-util/bindgen` (`-r100`) | bindgen 0.73.2 with the two layout repairs Aurora's kernel requires. |
 | `sys-boot/aura` | Aurora's m1n1 fork: the ESP Stage 2 build and the monitor-free marker. |
 | `sys-boot/u-boot-aurora` | Aurora's U-Boot (`aurora-wip`). |
-| `sys-apps/aurora-scripts` | Aurora's trial-then-commit `update-aura` (`update-m1n1` links to it), its systemd commit and guard units, the dracut modules (vendor firmware, USB4, display, early KMS, peripherals), `aurora-harden-grub` and installkernel hooks. |
+| `sys-apps/aurora-scripts` | Aurora's trial-then-commit `update-aura` (`update-m1n1` links to it), its systemd commit and guard units, the dracut modules (vendor firmware, USB4, display, early KMS, peripherals), `aurora-harden-grub`, installkernel hooks and a login reminder when the boot stub, Stage 1 or Stage 2 needs an upgrade. |
+| `sys-boot/aurora-stub-tools` | `aurora-stub`, `apfuse` and `aurora-upgrade`: upgrade the Mac's Aurora boot stub and Stage 1 from Linux (beta channel keys). Needs `sys-apps/aurora-bless[bless,nvram]`. |
 | `media-libs/mesa`, `dev-util/mesa_clc` (`27.0.0_pre20261214`) | Aurora's Mesa fork (Gallium asahi, Vulkan Honeykrisp), pinned to match the kernel's DRM UAPI. |
 | `media-video/pipewire` (`-r101`) | PipeWire 1.6.11 with Aurora's 16 patches (`pipewire-speaker-graph` level 3). |
 | `media-sound/speakerguardd` | speakerguardd v2: speaker protection as LV2 plugins in PipeWire's filter graph. |
