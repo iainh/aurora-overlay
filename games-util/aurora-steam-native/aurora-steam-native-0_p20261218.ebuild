@@ -101,10 +101,13 @@ src_prepare() {
 src_test() {
 	desktop-file-validate "${ALARM_DIR}/steam.desktop" \
 		share/applications/org.aurorasilicon.Play.desktop || die
+	# The launch environment test compares LD_PRELOAD exactly, so it runs
+	# without the sandbox's libsandbox.so.
+	SANDBOX_ON=0 env -u LD_PRELOAD "${EPYTHON}" -I tests/test-steam-native4k-launch-env.py ||
+		die "tests/test-steam-native4k-launch-env.py failed"
 	local t
-	for t in tests/test-steam-native4k-launch-env.py tests/test-offline-installer.py \
-			tests/test-aurora-play-settings.py tests/test-aurora-core-pinner.py \
-			tests/test-aurora-fex-vk.py; do
+	for t in tests/test-offline-installer.py tests/test-aurora-play-settings.py \
+			tests/test-aurora-core-pinner.py tests/test-aurora-fex-vk.py; do
 		"${EPYTHON}" -I "${t}" || die "${t} failed"
 	done
 	"${EPYTHON}" -I "${ALARM_DIR}/test-play.py" bin/aurora-play || die

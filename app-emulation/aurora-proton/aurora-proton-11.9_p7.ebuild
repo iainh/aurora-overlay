@@ -95,9 +95,11 @@ SOURCES=(
 	"https://codeload.github.com/HansKristian-Work/vkd3d-proton/tar.gz/${VKD3D_COMMIT} vkd3d-proton-${VKD3D_COMMIT}.tar.gz vkd3d-proton-${VKD3D_COMMIT}.tar.gz"
 	"https://github.com/aurora-silicon/aurora-steam-native/archive/${STEAM_NATIVE_COMMIT}.tar.gz aurora-steam-native-${STEAM_NATIVE_COMMIT:0:12}.tar.gz aurora-steam-native-${STEAM_NATIVE_COMMIT}.tar.gz"
 )
+# Global scope splits with word splitting, not read <<<: metadata generation
+# runs without a writable TMPDIR for here-strings.
 for _b in "${FEX_BUNDLED[@]}" "${VKD3D_BUNDLED[@]}"; do
-	read -r _n _r _c _p <<<"${_b}"
-	_s="https://codeload.github.com/${_r}/tar.gz/${_c} ${_n}-${_c}.tar.gz ${_n}-${_c}.tar.gz"
+	_f=( ${_b} )
+	_s="https://codeload.github.com/${_f[1]}/tar.gz/${_f[2]} ${_f[0]}-${_f[2]}.tar.gz ${_f[0]}-${_f[2]}.tar.gz"
 	[[ " ${SOURCES[*]} " == *" ${_s} "* ]] || SOURCES+=( "${_s}" )
 done
 SRC_URI="
@@ -105,14 +107,14 @@ SRC_URI="
 		-> alarm-aurora-${ALARM_COMMIT:0:12}.tar.gz
 "
 for _s in "${SOURCES[@]}"; do
-	read -r _u _d _ <<<"${_s}"
-	if [[ ${_u##*/} == "${_d}" ]]; then
-		SRC_URI+=" ${_u}"
+	_f=( ${_s} )
+	if [[ ${_f[0]##*/} == "${_f[1]}" ]]; then
+		SRC_URI+=" ${_f[0]}"
 	else
-		SRC_URI+=" ${_u} -> ${_d}"
+		SRC_URI+=" ${_f[0]} -> ${_f[1]}"
 	fi
 done
-unset _b _n _r _c _p _s _u _d
+unset _b _f _s
 
 S="${WORKDIR}/src"
 
