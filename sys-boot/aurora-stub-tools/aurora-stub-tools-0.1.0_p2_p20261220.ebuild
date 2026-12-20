@@ -6,8 +6,10 @@ EAPI=8
 # Aurora's tools for upgrading a Mac's Aurora boot stub (its macOS startup
 # firmware) and Stage 1 from Linux: aurora-stub and apfuse from
 # aurora-silicon/apfs, and aurora-upgrade from aurora-silicon/aurora-installer.
-# Pins from alarm-aurora's aurora-stub-tools 0.1.0-2 (PV: _p the pkgrel),
-# which installs the beta (Testing) channel's Stage 1 metadata keys.
+# Based on alarm-aurora's aurora-stub-tools 0.1.0-2 (PV: first _p the
+# pkgrel), which installs the beta (Testing) channel's Stage 1 metadata keys,
+# but pinned to the 2026-12-20 heads of apfs and aurora-installer (second _p)
+# for the single-stub upgrade fixes made after alarm-aurora's pins.
 
 CRATES="
 	autocfg@1.5.1
@@ -42,8 +44,8 @@ CRATES="
 	version_check@0.9.5
 "
 
-APFS_COMMIT="f7444325cf441784ac7f8489abbad839733f2c80"
-INSTALLER_COMMIT="ae7008f020712698a3a392d1b4dbc9d2b36aeecf"
+APFS_COMMIT="a4d8533f81ea04c6ae55e65c3e562220d8043294"
+INSTALLER_COMMIT="861e11b842b0991bfe43575a67758ff7bb004398"
 
 RUST_MIN_VER="1.90.0"
 PYTHON_COMPAT=( python3_{12..14} )
