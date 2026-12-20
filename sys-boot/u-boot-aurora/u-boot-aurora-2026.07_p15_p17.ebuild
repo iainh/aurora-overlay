@@ -4,13 +4,13 @@
 EAPI=8
 
 # Aurora Silicon's U-Boot (aurora-wip), pinned as alarm-aurora's uboot-aurora
-# 2026.07.aurora15-16 (PV: _p version, _p pkgrel). Its device trees come from
+# 2026.07.aurora15-17 (PV: _p version, _p pkgrel). Its device trees come from
 # sys-kernel/aurora-kernel.
-UBOOT_COMMIT="2b7cca5bb0c88cfc0a2c5a6da91d593c88521a82"
+UBOOT_COMMIT="e03891d1dcb80f94cd7c6f3c7221678547e7c1d2"
 # The commit's committer time. update-aura orders U-Boot images by the source
 # key in their version, -aurora-src.<UTC commit time>-g<commit>, and holds
 # a U-Boot without one, so build it in as uboot-aurora does from git.
-UBOOT_COMMIT_EPOCH=1797539511
+UBOOT_COMMIT_EPOCH=1797758368
 
 inherit toolchain-funcs
 

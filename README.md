@@ -6,7 +6,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 
 | Package | What it is |
 | --- | --- |
-| `sys-kernel/aurora-kernel` | aurora-silicon/linux `rtb-1`, built as a distribution kernel with Aurora's own config (clang/lld, Rust on LLVM 23). Installs `/usr/lib/modules/<release>/{dtbs,dtb-abi}` for update-aura. |
+| `sys-kernel/aurora-kernel` | aurora-silicon/linux `main`, built as a distribution kernel with Aurora's own config (clang/lld, Rust on LLVM 23). Installs `/usr/lib/modules/<release>/{dtbs,dtb-abi}` for update-aura. |
 | `virtual/dist-kernel` | Points module packages at `aurora-kernel`. |
 | `dev-util/bindgen` (`-r100`) | bindgen 0.73.2 with the two layout repairs Aurora's kernel requires. |
 | `sys-boot/aura` | Aurora's m1n1 fork: the ESP Stage 2 build and the monitor-free marker. |
