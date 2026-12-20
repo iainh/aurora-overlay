@@ -5,13 +5,14 @@ EAPI=8
 
 # mesa_clc, vtn_bindgen2 and asahi_clc from Aurora Silicon's Mesa fork, for
 # media-libs/mesa from the same snapshot (it depends on ~mesa_clc-${PV}, and
-# builds asahi with -Dmesa-clc=system -Dprecomp-compiler=system). Based on
+# builds aurora with -Dmesa-clc=system -Dprecomp-compiler=system). Based on
 # ::gentoo's mesa_clc-26.3.1 ebuild; only the source differs (no live branch).
 #
 # Pin: alarm-aurora sources.json "mesa-aurora" (alarm-aurora commit
-# aac9dd2e954d), matched to the DRM UAPI of the pinned Aurora kernel.
+# 631e24166de9), matched to the DRM UAPI of the pinned Aurora kernel. The
+# fork builds asahi_clc under src/aurora with -Dtools=aurora.
 
-MESA_COMMIT="b1866b40098ce17927a7673756095c72dc4e79dd"
+MESA_COMMIT="ff856dd1b10b1cb9e487f07a34c029a606217626"
 
 LLVM_COMPAT=( {18..23} )
 PYTHON_COMPAT=( python3_{12..15} )
@@ -75,7 +76,7 @@ pkg_setup() {
 }
 
 src_configure() {
-	tools_enable video_cards_asahi asahi
+	tools_enable video_cards_asahi aurora
 	tools_enable video_cards_panfrost panfrost
 
 	tools_list() {
@@ -117,7 +118,7 @@ src_configure() {
 src_install() {
 	dobin "${BUILD_DIR}"/src/compiler/clc/mesa_clc
 	dobin "${BUILD_DIR}"/src/compiler/spirv/vtn_bindgen2
-	use video_cards_asahi && dobin "${BUILD_DIR}"/src/asahi/clc/asahi_clc
+	use video_cards_asahi && dobin "${BUILD_DIR}"/src/aurora/clc/asahi_clc
 	use video_cards_panfrost && dobin "${BUILD_DIR}"/src/panfrost/clc/panfrost_compile
 }
 

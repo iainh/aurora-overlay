@@ -5,25 +5,26 @@ EAPI=8
 
 # Aurora Silicon's Mesa fork (aurora-silicon/mesa), based on ::gentoo's
 # mesa-26.3.1 ebuild with mesa-9999's changes for 27.0 (Meson 1.7,
-# wayland-protocols 1.50, amd-options). The fork carries the Borealis asahi
+# wayland-protocols 1.50, amd-options). The fork carries the Borealis
 # Gallium driver and Honeykrisp Vulkan driver work for the M4 Pro
-# (VIDEO_CARDS=asahi).
+# (VIDEO_CARDS=asahi). The fork names both drivers aurora (src/aurora) and
+# keeps asahi only as a deprecated meson alias.
 #
-# Pin: alarm-aurora sources.json "mesa-aurora" at ALARM_COMMIT; Aurora pins
+# Pin: alarm-aurora 631e24166de9 sources.json "mesa-aurora"; Aurora pins
 # this commit because it matches the DRM UAPI of the pinned kernel
 # (aurora-silicon/linux main, sys-kernel/aurora-kernel). Move them together.
 #
 # Changes from ::gentoo: source from the pinned fork snapshot (VERSION reads
-# 27.0.0-devel), alarm-aurora's RADV patch for 16 KiB CPU pages (PCIe eGPUs),
-# the git SHA reported in driver strings, no live ebuild branch.
+# 27.0.0-devel), the git SHA reported in driver strings, no live ebuild
+# branch. RADV pads its VM mappings to the kernel's alignment in the fork,
+# so alarm-aurora's 16 KiB page patch is gone.
 #
-# Aurora's PKGBUILD builds two trees: GL/Vulkan without LLVM (asahi, radeonsi,
-# r600, r300, iris, crocus, nouveau, zink, softpipe; Vulkan asahi, amd, intel,
+# Aurora's PKGBUILD builds two trees: GL/Vulkan without LLVM (aurora, radeonsi,
+# r600, r300, iris, crocus, nouveau, zink, softpipe; Vulkan aurora, amd, intel,
 # intel_hasvk, nouveau) and Rusticl/lavapipe with LLVM. This ebuild builds one
 # tree; USE=-llvm gives the LLVM-free set, USE=llvm links LLVM into all.
 
-MESA_COMMIT="b1866b40098ce17927a7673756095c72dc4e79dd"
-ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
+MESA_COMMIT="ff856dd1b10b1cb9e487f07a34c029a606217626"
 
 LLVM_COMPAT=( {18..23} )
 LLVM_OPTIONAL=1
@@ -56,8 +57,6 @@ HOMEPAGE="
 SRC_URI="
 	https://github.com/aurora-silicon/mesa/archive/${MESA_COMMIT}.tar.gz
 		-> ${P}.tar.gz
-	https://github.com/aurora-silicon/alarm-aurora/archive/${ALARM_COMMIT}.tar.gz
-		-> alarm-aurora-${ALARM_COMMIT:0:12}.tar.gz
 "
 
 # This should be {CARGO_CRATE_URIS//.crate/.tar.gz} to correspond to the wrap files,
@@ -211,14 +210,8 @@ x86? (
 	usr/lib/libGLX_mesa.so.0.0.0
 )"
 
-PATCHES=(
-	# Pad RADV's VM mappings to the CPU page size (16 KiB on Apple Silicon)
-	# for AMD eGPUs; touches only the RADV amdgpu winsys.
-	"${WORKDIR}/alarm-aurora-${ALARM_COMMIT}/packages/mesa-aurora/0001-radv-amdgpu-pad-page-cpu-page-size.patch"
-)
-
 src_unpack() {
-	unpack ${P}.tar.gz alarm-aurora-${ALARM_COMMIT:0:12}.tar.gz
+	unpack ${P}.tar.gz
 
 	if use opencl || use video_cards_nvk; then
 		# We need this because we cannot tell meson to use DISTDIR yet
@@ -350,7 +343,7 @@ multilib_src_configure() {
 
 	gallium_enable !llvm softpipe
 	gallium_enable llvm llvmpipe
-	gallium_enable video_cards_asahi asahi
+	gallium_enable video_cards_asahi aurora
 	gallium_enable video_cards_d3d12 d3d12
 	gallium_enable video_cards_freedreno freedreno
 	gallium_enable video_cards_i915 i915
@@ -383,7 +376,7 @@ multilib_src_configure() {
 	fi
 
 	if use vulkan; then
-		vulkan_enable video_cards_asahi asahi
+		vulkan_enable video_cards_asahi aurora
 		vulkan_enable video_cards_d3d12 microsoft-experimental
 		vulkan_enable video_cards_freedreno freedreno
 		vulkan_enable video_cards_imagination imagination

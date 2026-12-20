@@ -20,10 +20,10 @@ EAPI=8
 # refuses a replacement whose exports, NEEDED libraries, GLIBC or GLIBCXX
 # requirements or RPATH differ from GE's original.
 #
-# Aurora's vkd3d-proton needs Mesa with aurora-silicon/mesa#2930 (26d1e3a6)
-# for D3D12 games that use rasterizer ordered views; the 27.0.0_pre20261214
-# pin predates it. Vulkan games such as Red Dead Redemption 2 do not use
-# vkd3d-proton.
+# Aurora's vkd3d-proton needs Mesa with aurora-silicon/mesa#2922 (#2930 on
+# rtb-1) for D3D12 games that use rasterizer ordered views; Mesa
+# 27.0.0_pre20261220 has it. Vulkan games such as Red Dead Redemption 2 do
+# not use vkd3d-proton.
 
 ALARM_COMMIT="243eaf5bc2ece6be2f0ea9744ea0191f5375f24b"
 GE_VERSION="11-9"
