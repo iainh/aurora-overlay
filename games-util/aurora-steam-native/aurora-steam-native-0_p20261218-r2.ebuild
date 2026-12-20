@@ -89,6 +89,13 @@ src_prepare() {
 	sed -e "s,@LIBDIR@,${LIBDIR}," -e 's,@USERPAGES@,/usr/bin/userpages,' \
 		-e 's|@USER4K_HINT@|boot the Aurora kernel without user4k=off on its command line|' \
 		"${ALARM_DIR}/steam" > "${T}/launchers/steam" || die
+	# The GameMode watcher is started as `exec -a aurora-steam-gamemode
+	# python3`. Gentoo's python3 is python-exec, which picks the interpreter
+	# from argv[0] and fails for that name, so name the interpreter itself.
+	sed -i "s|exec -a aurora-steam-gamemode python3 |exec -a aurora-steam-gamemode ${PYTHON} |" \
+		"${T}/launchers/steam" || die
+	grep -q "exec -a aurora-steam-gamemode ${PYTHON} " "${T}/launchers/steam" ||
+		die "the GameMode watcher line changed"
 	sed "s,@LIBDIR@,${LIBDIR}," "${ALARM_DIR}/aurora-play" > "${T}/launchers/aurora-play" || die
 	sed "s,@PROTON@,/usr/share/aurora-proton/current," "${ALARM_DIR}/prepare-proton" \
 		> "${T}/launchers/prepare-proton" || die
