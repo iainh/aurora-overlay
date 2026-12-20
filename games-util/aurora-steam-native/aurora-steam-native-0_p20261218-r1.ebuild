@@ -43,7 +43,7 @@ RESTRICT="!test? ( test )"
 # client runs lsof for its web UI transport). Its UI modules link GTK 2, and
 # its embedded browser renders through Zink. aurora-play is GTK 4 and
 # libadwaita through PyGObject. steam registers games with GameMode through
-# systemd's busctl.
+# systemd's busctl; aurora-gamemode pins them to the P cores.
 RDEPEND="
 	${PYTHON_DEPS}
 	app-i18n/ibus
@@ -59,6 +59,7 @@ RDEPEND="
 		dev-python/pygobject:3[${PYTHON_USEDEP}]
 	')
 	gamemode? (
+		games-util/aurora-gamemode
 		games-util/gamemode
 		sys-apps/systemd
 	)

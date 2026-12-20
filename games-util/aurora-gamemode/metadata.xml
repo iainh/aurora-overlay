@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		Aurora Silicon's /etc/gamemode.ini for Apple silicon. While a game runs under GameMode, its threads are pinned to the performance cores and the schedutil governor is kept instead of GameMode's default performance governor. Macs with fewer than four performance cores keep the default placement.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-platform</remote-id>
+	</upstream>
+</pkgmetadata>
