@@ -9,12 +9,14 @@ EAPI=8
 # alarm-aurora's upower-charge-limit-migrate, which hands a charge limit saved
 # by asahi-scripts' macsmc-battery units (/etc/udev/macsmc-battery.conf) to
 # UPower once, before upowerd starts, so UPower is the only writer of the limit.
+# alarm-aurora's three keyboard backlight patches (UPower 1.91.6's LED fixes)
+# let UPower follow brightness that aurora-kbd-light writes directly.
 # Based on ::gentoo's upower-1.91.3.ebuild.
 #
 # PV: Aurora's 1.91.5.aurora1.
 
-COMMIT="1a9d40335133bc992ae001a5ad1dd97771418d64"
-ALARM_COMMIT="aac9dd2e954d46cbf588f04d8b61682c0a978881"
+COMMIT="eb458c813532b127440004269efaed13896d5d2d"
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 
 PYTHON_COMPAT=( python3_{12..14} )
 inherit eapi9-ver meson python-any-r1 systemd udev xdg-utils
@@ -25,7 +27,8 @@ HOMEPAGE="
 	https://github.com/aurora-silicon/upower
 "
 SRC_URI="
-	https://github.com/aurora-silicon/upower/archive/${COMMIT}.tar.gz -> ${P}.tar.gz
+	https://github.com/aurora-silicon/upower/archive/${COMMIT}.tar.gz
+		-> ${PN}-aurora-${COMMIT:0:12}.tar.gz
 	https://github.com/aurora-silicon/alarm-aurora/archive/${ALARM_COMMIT}.tar.gz
 		-> alarm-aurora-${ALARM_COMMIT:0:12}.tar.gz
 "
@@ -77,6 +80,11 @@ BDEPEND="
 QA_MULTILIB_PATHS="usr/lib/${PN}/.*"
 
 ALARM="${WORKDIR}/alarm-aurora-${ALARM_COMMIT}/packages/upower-aurora"
+PATCHES=(
+	"${ALARM}"/0001-kbd-backlight-clamp-brightness.patch
+	"${ALARM}"/0002-kbd-backlight-external-changes.patch
+	"${ALARM}"/0003-kbd-backlight-init-fd.patch
+)
 
 python_check_deps() {
 	python_has_version -b "dev-python/dbus-python[${PYTHON_USEDEP}]" &&
