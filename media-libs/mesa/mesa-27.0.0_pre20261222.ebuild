@@ -10,7 +10,7 @@ EAPI=8
 # (VIDEO_CARDS=asahi). The fork names both drivers aurora (src/aurora) and
 # keeps asahi only as a deprecated meson alias.
 #
-# Pin: alarm-aurora 631e24166de9 sources.json "mesa-aurora"; Aurora pins
+# Pin: alarm-aurora be012da2ee6d sources.json "mesa-aurora"; Aurora pins
 # this commit because it matches the DRM UAPI of the pinned kernel
 # (aurora-silicon/linux main, sys-kernel/aurora-kernel). Move them together.
 #
@@ -24,7 +24,7 @@ EAPI=8
 # intel_hasvk, nouveau) and Rusticl/lavapipe with LLVM. This ebuild builds one
 # tree; USE=-llvm gives the LLVM-free set, USE=llvm links LLVM into all.
 
-MESA_COMMIT="ff856dd1b10b1cb9e487f07a34c029a606217626"
+MESA_COMMIT="2ab6c2b1292d69f125be17f0acb40b463ee45077"
 
 LLVM_COMPAT=( {18..23} )
 LLVM_OPTIONAL=1

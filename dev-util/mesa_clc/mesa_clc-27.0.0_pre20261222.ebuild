@@ -9,10 +9,10 @@ EAPI=8
 # ::gentoo's mesa_clc-26.3.1 ebuild; only the source differs (no live branch).
 #
 # Pin: alarm-aurora sources.json "mesa-aurora" (alarm-aurora commit
-# 631e24166de9), matched to the DRM UAPI of the pinned Aurora kernel. The
+# be012da2ee6d), matched to the DRM UAPI of the pinned Aurora kernel. The
 # fork builds asahi_clc under src/aurora with -Dtools=aurora.
 
-MESA_COMMIT="ff856dd1b10b1cb9e487f07a34c029a606217626"
+MESA_COMMIT="2ab6c2b1292d69f125be17f0acb40b463ee45077"
 
 LLVM_COMPAT=( {18..23} )
 PYTHON_COMPAT=( python3_{12..15} )
