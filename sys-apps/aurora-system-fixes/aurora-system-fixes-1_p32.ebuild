@@ -3,7 +3,7 @@
 
 EAPI=8
 
-# The hardware settings from alarm-aurora's aurora-system-fixes 1-21, plus
+# The hardware and boot settings from alarm-aurora's aurora-system-fixes 1-32, plus
 # Bluetooth enabled by preset, as Aurora's images enable it:
 #   aurora-power-defaults.service  PCIe ASPM L1 substates and no realtime
 #                                  utilization floor (sched_util_clamp_min_rt_default=0)
@@ -15,12 +15,19 @@ EAPI=8
 #                                  the seat user instead of mode 0666
 #   99-aurora-mthp-2m              2 MiB contpte mTHP always, 32 MiB PMD THP only
 #                                  on madvise, khugepaged max_ptes_none 256
+#   63-aurora-wake-usb-hid         USB mice, trackpads and keyboards wake the Mac
+#   66-aurora-ddc-i2c              the session's access to external displays' DDC
+#                                  buses (ddcutil, PowerDevil brightness)
+#   90-aurora-mount-ratelimit,     no 1 s early-boot stalls on systemd's mount
+#   50-aurora-eager-mount          rate limit and the binfmt_misc automount
+#   90-aurora-shutdown-timeouts    15 s (system) and 10 s (user) stop timeouts
 # Its desktop-specific drop-ins (GNOME, malcontent, drkonqi, oomd, Wake for
-# network) are left out.
+# network) and aurora-install-keys, which remakes keys baked into Aurora's
+# images, are left out.
 #
 # PV: alarm-aurora's pkgver 1, _p its pkgrel.
 
-ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 
 inherit systemd tmpfiles udev
 
@@ -53,9 +60,15 @@ src_install() {
 	doins 85-aurora-brcmfmac-powersave.conf
 
 	insinto /usr/lib/systemd/system.conf.d
-	doins 90-aurora-reboot-watchdog.conf
+	doins 90-aurora-reboot-watchdog.conf 90-aurora-mount-ratelimit.conf \
+		90-aurora-shutdown-timeouts.conf
+	insinto /usr/lib/systemd/user.conf.d
+	newins 90-aurora-user-shutdown-timeouts.conf 90-aurora-shutdown-timeouts.conf
+	insinto /usr/lib/systemd/system/systemd-binfmt.service.d
+	newins binfmt-eager-mount.conf 50-aurora-eager-mount.conf
 
-	udev_dorules 64-aurora-trackpad-clicks.rules 70-aurora-accel.rules
+	udev_dorules 63-aurora-wake-usb-hid.rules 64-aurora-trackpad-clicks.rules \
+		66-aurora-ddc-i2c.rules 70-aurora-accel.rules
 	insinto /usr/lib/sysusers.d
 	newins aurora-accel.sysusers aurora-accel.conf
 
