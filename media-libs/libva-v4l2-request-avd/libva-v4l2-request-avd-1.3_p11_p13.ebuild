@@ -4,18 +4,19 @@
 EAPI=8
 
 # Aurora's libva-v4l2_request fork, as alarm-aurora's libva-v4l2-request-avd
-# 1.3.r11-10 builds it: VA-API decoding on the Apple Video Decoder (AVD, V4L2
+# 1.3.r11-13 builds it: VA-API decoding on the Apple Video Decoder (AVD, V4L2
 # Request) and H.264/HEVC encoding on the Apple Video Encoder (AVE, V4L2 M2M).
 # The patches alarm-aurora carried are in the fork since bdb86cb5. It needs
 # the AVD firmware (sys-firmware/avd-fw).
 #
-# The driver is also installed as aurora_drv_video.so, after the name of the
-# Aurora kernel's GPU render node driver, so libva finds it without
+# The driver is also installed as aurora_drv_video.so and
+# aurora-agx_drv_video.so, after the names of the Aurora kernel's GPU render
+# node drivers (drm/asahi and drm/aurora), so libva finds it without
 # LIBVA_DRIVER_NAME. GST_VA_ALL_DRIVERS=1 lets GStreamer's va plugin use it.
 #
 # PV: upstream 1.3.r11, the second _p alarm-aurora's pkgrel.
 
-VA_COMMIT="961df5dfeb9ebd7756106eb42edd12ebd584a5a2"
+VA_COMMIT="50a08c741eb22a7cc155b65d0c06b017fa70e506"
 
 inherit meson
 
@@ -67,6 +68,7 @@ src_install() {
 	local driverdir
 	driverdir=$($(tc-getPKG_CONFIG) --variable=driverdir libva) || die
 	dosym v4l2_request_drv_video.so "${driverdir}"/aurora_drv_video.so
+	dosym v4l2_request_drv_video.so "${driverdir}"/aurora-agx_drv_video.so
 
 	# gst-plugin-va uses only the Intel, AMD and NVIDIA drivers unless
 	# GST_VA_ALL_DRIVERS is set; a value the user sets wins. One file for
