@@ -3,14 +3,20 @@
 
 EAPI=8
 
-# Aurora: ::gentoo's pipewire-1.6.11 plus the 16 patches alarm-aurora carries
-# on 1.6.11 (packages/pipewire, 1:1.6.11-2.5 at ALARM_COMMIT; the same set as
+# Aurora: ::gentoo's pipewire-1.6.12 plus the 19 patches alarm-aurora carries
+# on 1.6.12 (packages/pipewire, 1:1.6.12-1.2 at ALARM_COMMIT; the same set as
 # fedora-aurora): 1000-1004 fix the AirPlay (RAOP) sender, 1005-1006 filter-graph
 # latency and volume, 1007-1008 and 1010 recover a speaker start the kernel
 # refused, 1009 and 1011-1012 name HDMI/DP nodes after the display's ELD,
 # 1013-1014 (upstream master, pipewire#5408) keep a client activated or gone
-# inactive mid-cycle from stalling the graph, and 1015 lets a filter-graph
-# volume control with soft-mute = false carry the mute.
+# inactive mid-cycle from stalling the graph, 1015 lets a filter-graph volume
+# control with soft-mute = false carry the mute, 1016 keeps an async node's
+# buffer slot parity when it moves to another driver (the first quantum of a
+# stream that starts the speaker graph is neither silence nor lost), 1017
+# connects a missing filter-graph buffer like an unlinked port (PipeWire
+# crashed in the speaker graph's LV2 run() on a freed capture buffer; it adds
+# test-filter-graph-process), and 1018 wakes a screencast pipeline waiting on
+# incompatible GStreamer caps.
 #
 # Aurora's pipewire-audio provides "pipewire-speaker-graph=3", the level
 # speakerguardd-v2 depends on (pipewire-speaker-graph>=3): level 1 is 1006 (the
@@ -18,10 +24,10 @@ EAPI=8
 # update), level 2 adds 1007, 1008 and 1010 (a start refused before the
 # speaker grant recovers), level 3 adds 1015 (the voicing control fades a
 # mute instead of the graph input being cut). media-sound/speakerguardd
-# depends on this revision; mask >=media-video/pipewire-1.6.12 and the live
+# depends on this revision; mask >=media-video/pipewire-1.6.13 and the live
 # ebuilds so it wins. Rebase the patches and drop those upstream carries when
 # moving to a new release.
-ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 
 # 1. Please regularly check (even at the point of bumping) Fedora's packaging
 # for needed backports at https://src.fedoraproject.org/rpms/pipewire/tree/rawhide.
@@ -232,7 +238,7 @@ src_prepare() {
 		eapply "${FILESDIR}"/${PV}
 	fi
 
-	# Aurora's patches, in alarm-aurora's order (1000-1015).
+	# Aurora's patches, in alarm-aurora's order (1000-1018).
 	eapply "${WORKDIR}"/alarm-aurora-${ALARM_COMMIT}/packages/pipewire/1[0-9][0-9][0-9]-*.patch
 }
 

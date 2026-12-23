@@ -6,7 +6,7 @@
 		<name>Iain H</name>
 	</maintainer>
 	<longdescription>
-		PipeWire 1.6.11 from ::gentoo with Aurora Silicon's patches: AirPlay (RAOP) sender fixes, filter-graph latency and volume fixes, recovery of a speaker start the kernel refused, and HDMI/DP nodes named after the display. speakerguardd v2's speaker graph needs the filter-graph and ALSA fixes.
+		PipeWire 1.6.12 from ::gentoo with Aurora Silicon's patches: AirPlay (RAOP) sender fixes, filter-graph latency, volume, mute and missing-buffer fixes, recovery of a speaker start the kernel refused, graph scheduling fixes, HDMI/DP nodes named after the display, and screencast caps errors. speakerguardd v2's speaker graph needs the filter-graph and ALSA fixes.
 	</longdescription>
 	<upstream>
 		<bugs-to>https://gitlab.freedesktop.org/pipewire/pipewire/-/issues</bugs-to>

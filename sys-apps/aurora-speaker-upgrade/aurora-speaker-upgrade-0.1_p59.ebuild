@@ -5,18 +5,20 @@ EAPI=8
 
 # speakerguardd's aurora-speaker-upgrade (packaging/upgrade at SGD_COMMIT, the
 # aurora-speaker-upgrade pin in alarm-aurora's sources.json), packaged as
-# alarm-aurora's 0.1-0.43. At boot it fetches this Mac's tuning from the
+# alarm-aurora's 0.1-0.59. At boot it fetches this Mac's tuning from the
 # pinned macOS restore image and moves the speakers to speakerguardd v2 when
 # the tuning passes the silent self-check; a refused Mac keeps its speakers at
-# the kernel's floor. Enabled by alarm-aurora's preset.
+# the kernel's floor. Enabled by alarm-aurora's preset. The unit no longer
+# waits for network-online.target: when the restore image is not reachable
+# yet it exits 4 and systemd runs it again a minute later.
 #
 # speakerguardd installs its helpers in /usr/libexec/speakerguardd-v2, the
 # first place upstream's LIBEXEC looks, so Arch's path edit is not needed.
 #
 # PV: 0.1, _p alarm-aurora's pkgrel.
 
-SGD_COMMIT="e64f21f41e55ba8e49d776087843c7ce6b6964b2"
-ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
+SGD_COMMIT="df588214db03b80352a68f583dd4e88cff57d99e"
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 PYTHON_COMPAT=( python3_{12..14} )
 
 inherit python-single-r1 systemd
@@ -39,7 +41,8 @@ RESTRICT="!test? ( test )"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 # speakerguardd (the protection it switches to) comes with aurora-audio, which
-# depends on both, as on Arch.
+# depends on both, as on Arch. The switch calls 'speakerguardd-selfcheck
+# verify --before-start', which older speakerguardd lacks (Arch's conflicts=()).
 RDEPEND="
 	${PYTHON_DEPS}
 	$(python_gen_cond_dep 'dev-python/cryptography[${PYTHON_USEDEP}]')
@@ -49,6 +52,7 @@ RDEPEND="
 	sys-apps/util-linux
 "
 BDEPEND="test? ( ${RDEPEND} )"
+RDEPEND+=" !<media-sound/speakerguardd-1.0.0_alpha2_p42"
 
 src_compile() {
 	:

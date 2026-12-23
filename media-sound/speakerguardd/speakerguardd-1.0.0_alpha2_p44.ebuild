@@ -5,7 +5,7 @@ EAPI=8
 
 # speakerguardd 1.0 (speakerguardd v2), Aurora's in-graph speaker protection
 # and the only program that takes the kernel's speaker interlock. Packaged as
-# alarm-aurora's speakerguardd-v2 (1.0.0alpha.2-27, the speakerguardd-v2 pin in
+# alarm-aurora's speakerguardd-v2 (1.0.0alpha.2-44, the speakerguardd-v2 pin in
 # sources.json): the sgv2-core, sgv2-lv2, sgv2-supervisor and
 # aurora-speaker-tuning crates, upstream's units renamed to speakerguardd-v2*
 # (the names aurora-speaker-stack and aurora-speaker-upgrade use), and the
@@ -17,10 +17,12 @@ EAPI=8
 #
 # Arch enables the units with links shipped in /usr/lib; here presets do, and
 # aurora-audio's migration applies them again on every install and upgrade.
+# An upgrade restarts a running supervisor, as alarm-aurora's post_upgrade
+# does; until it is back the kernel keeps the speakers at their floor.
 #
 # PV: speakerguardd 1.0.0-alpha.2, _p alarm-aurora's pkgrel (a later main commit).
 
-SGD_COMMIT="e64f21f41e55ba8e49d776087843c7ce6b6964b2"
+SGD_COMMIT="df588214db03b80352a68f583dd4e88cff57d99e"
 
 CRATES="
 	adler2@2.0.1
@@ -96,15 +98,17 @@ REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 # speakerguardd-provision reaches the seat user's manager through setpriv,
 # which Gentoo's util-linux installs only with USE=caps; without it the
 # session stop raises and aurora-speaker-upgrade refuses the switch.
-# PipeWire: Aurora's 1.6.11-r101, whose patches are "pipewire-speaker-graph=3"
+# PipeWire: Aurora's 1.6.12-r100, whose patches are "pipewire-speaker-graph=3"
 # (see media-video/pipewire); a stock PipeWire, older or newer, lacks them.
 # The voicing graph sets soft-mute = false (speakerguardd#375), which only
 # graph level 3 honours; on level 2 a mute still cuts the graph's input.
+# 1016 and 1017 there also keep a speaker stream's first quantum and keep the
+# speaker graph's LV2 run() off a freed buffer.
 RDEPEND="
 	${PYTHON_DEPS}
 	media-sound/alsa-utils
-	>=media-video/pipewire-1.6.11-r101[lv2]
-	<media-video/pipewire-1.6.12
+	>=media-video/pipewire-1.6.12-r100[lv2]
+	<media-video/pipewire-1.6.13
 	sys-apps/systemd
 	sys-apps/util-linux[caps]
 "
@@ -159,25 +163,9 @@ src_test() {
 	cargo_src_test "${SGD_CRATES[@]}"
 
 	local t
-	for t in wiring verify session; do
+	for t in provision wiring verify session; do
 		"${EPYTHON}" -I packaging/session/test_${t}.py || die "test_${t}.py failed"
 	done
-
-	# The deferred-run test reaches wiring.live_card unmocked, which reads the
-	# build host's /sys/class/sound: on a Mac it binds the real card instead
-	# of its synthetic one and fails. Run the rest of test_provision.py.
-	"${EPYTHON}" -I - <<-EOF || die "test_provision.py failed"
-		import sys, unittest
-		sys.path.insert(0, "packaging/session")
-		import test_provision
-		def tests(suite):
-		    for test in suite:
-		        yield from tests(test) if isinstance(test, unittest.TestSuite) else [test]
-		skip = "test_a_deferred_run_names_what_the_next_pass_must_bind"
-		suite = unittest.TestSuite(t for t in tests(unittest.defaultTestLoader.loadTestsFromModule(test_provision))
-		                           if t.id().rsplit(".", 1)[-1] != skip)
-		sys.exit(not unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful())
-	EOF
 }
 
 src_install() {
@@ -248,6 +236,13 @@ pkg_postinst() {
 			break
 		fi
 	done
+
+	# alarm-aurora's post_upgrade: put the update to use at once. Only a
+	# supervisor that runs is restarted, without waiting for it.
+	if [[ -n ${REPLACING_VERSIONS} && -z ${ROOT} && -d /run/systemd/system ]]; then
+		systemctl daemon-reload || :
+		systemctl --no-block try-restart speakerguardd-v2.service || :
+	fi
 
 	elog "speakerguardd v2 starts only on a qualified Mac whose kernel has the"
 	elog "v2 speaker interface; elsewhere the kernel keeps the speakers at its"
