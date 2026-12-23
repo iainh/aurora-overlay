@@ -4,20 +4,26 @@
 EAPI=8
 
 # alarm-aurora's aurora-steam-native and steam packages (pkgver
-# 0.r202612182215.e5b26cafd88): the launcher for Valve's native ARM64 Linux
+# 0.r202612202008.048670c2edc): the launcher for Valve's native ARM64 Linux
 # client, which runs it and its games in a 4 KiB page process tree. Nothing
 # from Valve is packaged; `steam` installs the client for each user on its
 # first start, checked against Valve's manifest.
+#
+# Two preload libraries go beside the launch loop: steam-shader-cache.so lets
+# the client recognise Borealis shader caches, so Vulkan shader pre-caching
+# replays on Mesa; remote-play.so and remote-play-va.so give the native
+# streaming client H.264 decoding through FFmpeg and VA-API, which Apple AVD
+# needs (media-libs/libva-v4l2-request-avd), since it only takes parsed slices.
 #
 # Windows games run through app-emulation/aurora-proton, whose FEX runs
 # inside Wine. Steam's own FEX, for x86 Linux games, is not packaged here.
 
 PYTHON_COMPAT=( python3_{12..15} )
 
-inherit desktop python-single-r1 xdg
+inherit desktop python-single-r1 toolchain-funcs xdg
 
-STEAM_NATIVE_COMMIT="e5b26cafd889a5eb194009a03f7cdcff3719dfcc"
-ALARM_COMMIT="243eaf5bc2ece6be2f0ea9744ea0191f5375f24b"
+STEAM_NATIVE_COMMIT="048670c2edc9e220a12d503079c1d89843ef4973"
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 
 DESCRIPTION="Valve's native ARM64 Steam client in a 4 KiB page process tree"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-steam-native"
@@ -43,8 +49,14 @@ RESTRICT="!test? ( test )"
 # client runs lsof for its web UI transport). Its UI modules link GTK 2, and
 # its embedded browser renders through Zink. aurora-play is GTK 4 and
 # libadwaita through PyGObject. steam registers games with GameMode through
-# systemd's busctl; aurora-gamemode pins them to the P cores.
+# systemd's busctl; aurora-gamemode pins them to the P cores. The Remote Play
+# decoder links the host's FFmpeg with VA-API.
+DEPEND="
+	media-libs/libva:=
+	media-video/ffmpeg:=[vaapi]
+"
 RDEPEND="
+	${DEPEND}
 	${PYTHON_DEPS}
 	app-i18n/ibus
 	gui-libs/gtk:4[introspection]
@@ -64,7 +76,9 @@ RDEPEND="
 		sys-apps/systemd
 	)
 "
+# The Remote Play test builds its fake streaming client against GBM.
 BDEPEND="
+	virtual/pkgconfig
 	test? (
 		${RDEPEND}
 		dev-util/desktop-file-utils
@@ -106,7 +120,15 @@ src_prepare() {
 	done
 }
 
+src_compile() {
+	tc-export CC
+	emake -C remote-play
+	emake -C shader-cache
+}
+
 src_test() {
+	emake -C remote-play check
+	emake -C shader-cache check
 	desktop-file-validate "${ALARM_DIR}/steam.desktop" \
 		share/applications/org.aurorasilicon.Play.desktop || die
 	# The launch environment test compares LD_PRELOAD exactly, so it runs
@@ -115,7 +137,8 @@ src_test() {
 		die "tests/test-steam-native4k-launch-env.py failed"
 	local t
 	for t in tests/test-offline-installer.py tests/test-aurora-play-settings.py \
-			tests/test-aurora-core-pinner.py tests/test-aurora-fex-vk.py; do
+			tests/test-aurora-core-pinner.py tests/test-aurora-fex-vk.py \
+			tests/test-steam-helper-modes.py; do
 		"${EPYTHON}" -I "${t}" || die "${t} failed"
 	done
 	"${EPYTHON}" -I "${ALARM_DIR}/test-play.py" bin/aurora-play || die
@@ -129,6 +152,10 @@ src_install() {
 	doexe bin/steam-native4k bin/aurora-play bin/aurora-fex-vk bin/aurora-core-pin
 	exeinto "${LIBDIR}/libexec"
 	doexe libexec/steam-native4k-launch-loop.sh libexec/aurora-core-pinner
+	# The launch loop preloads these from its own directory.
+	emake -C remote-play install DESTDIR="${D}" libexecdir="${LIBDIR}/libexec"
+	emake -C shader-cache install DESTDIR="${D}" libexecdir="${LIBDIR}/libexec"
+	[[ -x ${ED}${LIBDIR}/libexec/steam-shader-cache.so ]] || die
 	insinto "${LIBDIR}"
 	doins "${ALARM_DIR}/proton-env"
 	# install-steam-arm64.py copies these into each user's prefix.

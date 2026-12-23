@@ -26,7 +26,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-auth/libfprint` (`1.94.100`), `sys-auth/fprintd` (`-r100`) | Fingerprint stack with Aurora's Secure Enclave Touch ID driver. |
 | `sys-apps/aurora-sep`, `aurora-touchid-rearm`, `aurora-xart`, `sys-auth/aurora-fido` | Secure Enclave userspace, Touch ID re-arm, xART tools and FIDO; LUKS and SSH security keys by USE flag. |
 | `sys-apps/aurora-userpages` | `userpages`, from the kernel tree: runs a program and everything it starts with 4K userspace pages, which Valve's ARM64 Steam client, FEX and most games assume. |
-| `games-util/aurora-steam-native` | `steam` and `aurora-play`: Valve's native ARM64 client, installed per user on the first start and run in a 4K page process tree. Needs Mesa with `VIDEO_CARDS=zink` for its browser. |
+| `games-util/aurora-steam-native` | `steam` and `aurora-play`: Valve's native ARM64 client, installed per user on the first start and run in a 4K page process tree, with Vulkan shader pre-caching on Borealis and Remote Play H.264 through FFmpeg and VA-API. Needs Mesa with `VIDEO_CARDS=zink` for its browser. |
 | `games-util/aurora-gamemode` (`0.1.13_p21`) | Aurora's `/etc/gamemode.ini`: games run on the P cores with `schedutil` kept. `aurora-steam-native[gamemode]` pulls it in. |
 | `app-emulation/aurora-proton` (`11.9_p13`) | Aurora Proton: GE-Proton11-9 (aarch64) with Aurora's rebuilt ntdll pair, win32u and winepulse, its FEX Wine libraries for x86 Windows games, and ARM64X DXVK and vkd3d-proton with Aurora's patches. `steam` prepares it per user on its next start. |
 | `sys-apps/aurora-meta` | The boot chain, GRUB, linux-firmware, aurora-system-fixes and hardware video; USE `+mesa +audio +upower bless touchid` for the rest. |
