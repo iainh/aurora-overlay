@@ -4,14 +4,14 @@
 EAPI=8
 
 # Touch ID as a FIDO2/U2F security key (aurora-sep-userspace's fido/), built
-# as alarm-aurora's aurora-fido 0.2.0-6 builds it: aurora-fidod makes a uhid
+# as alarm-aurora's aurora-fido 0.2.0-7 builds it: aurora-fidod makes a uhid
 # security key whose keys live in the Secure Enclave (/dev/sep-key), plus the
 # optional per-user passkey agent. Installed off; `aurora-fido enable` turns
 # it on. PV: pkgver, _p the pkgrel.
 #
 # Pin: alarm-aurora sources.json "aurora-fido".
 
-SEP_COMMIT="461e3d81ae55bb3079c094106be1c1de4c9bc242"
+SEP_COMMIT="7e41e6c859bde45a6d96eaaeba15abd6f5ca7afb"
 
 PYTHON_COMPAT=( python3_{12..14} )
 
