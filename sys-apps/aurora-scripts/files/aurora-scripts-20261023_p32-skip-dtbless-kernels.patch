@@ -11,7 +11,7 @@ Gentoo beside Aurora ALARM shares ALARM's /boot, where ALARM's
 here. Without the skip, update-aura refuses every Stage 2 update on
 such a system. This restores 20261023-14's behaviour and tests. When
 nothing is skipped (no kernel has trees, or the kernel being added has
-none), 20261023-29's refusal still names every kernel without trees.
+none), 20261023-32's refusal still names every kernel without trees.
 
 --- a/bootchain_arch.py
 +++ b/bootchain_arch.py

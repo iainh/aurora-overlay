@@ -37,7 +37,9 @@ PYTHON_COMPAT=( python3_{12..14} )
 
 inherit cargo python-any-r1
 
+# 1.0.0_beta23_p1 -> 1.0.0b23.1
 MY_PV=${PV/_beta/b}
+MY_PV=${MY_PV/_p/.}
 
 DESCRIPTION="Aurora Silicon bootloader for Apple Silicon Macs (m1n1 fork)"
 HOMEPAGE="https://github.com/aurora-silicon/aura"
@@ -64,7 +66,7 @@ RDEPEND="
 	!sys-boot/m1n1
 	!sys-boot/m1n1-bin
 	>=sys-apps/aurora-scripts-20261023_p24
-	sys-boot/u-boot-aurora
+	>=sys-boot/u-boot-aurora-2026.07_p15
 "
 
 QA_PREBUILT="usr/lib/aurora-boot/aura.bin"

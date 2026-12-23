@@ -21,10 +21,10 @@ EAPI=8
 # PV: asahi-scripts tag, _p alarm-aurora's update-aura pkgrel.
 
 ASAHI_SCRIPTS_PV=${PV%_p*}
-ALARM_COMMIT="3f23a485ec6ebd585761db7bd93c22726cc3fc4f"
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 DEBIAN_COMMIT="a72623f0e3c70b407d5680339b375dc33d3d9e24"
 # aurora-silicon/aurora-platform (alarm-aurora's aurora-firstboot pin)
-PLATFORM_COMMIT="5d899997d3526d0d99be4193f4b7453ae4c7657c"
+PLATFORM_COMMIT="3ef4cd0df1703c17966f24f92a19431f85c492e9"
 
 PYTHON_COMPAT=( python3_{12..14} )
 
@@ -56,9 +56,11 @@ REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 # The Stage 2 commit and guard are systemd units, and the initramfs is a
 # systemd dracut initramfs. The upgrade offer names aurora-stub's commands.
+# The Stage 2 SEP guard needs aurora-sep's identity mirror (aurora-sep 1-33).
 RDEPEND="
 	${PYTHON_DEPS}
 	!sys-apps/asahi-scripts
+	!<sys-apps/aurora-sep-1_p33
 	app-arch/cpio
 	app-arch/gzip
 	app-arch/zstd

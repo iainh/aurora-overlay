@@ -5,10 +5,11 @@ EAPI=8
 
 # Aurora's Secure Enclave integration, from alarm-aurora at ALARM_COMMIT:
 #
-# - packages/aurora-sep (pkgver 1, pkgrel 32; PV is 1_p32): the loader that
+# - packages/aurora-sep (pkgver 1, pkgrel 34; PV is 1_p34): the loader that
 #   brings up the apple_sep module once /var is mounted, Touch ID readiness,
 #   the calibration setup (aurora-touchid-setup, extract-mesa-calibration),
-#   the fprintd, logind, sleep and suspend drop-ins, and touchid-pam;
+#   the fprintd, logind, sleep and suspend drop-ins, touchid-pam, and the
+#   SEP OS identity mirror that aura Stage 2 reads from the ESP;
 # - packages/aurora-sep-host-state (always: Arch's aurora-sep requires it),
 #   packages/aurora-sep-luks (USE=luks) and packages/aurora-sep-sk (USE=sk),
 #   built from aurora-sep-userspace at SEP_COMMIT (sources.json pin).
@@ -24,7 +25,7 @@ EAPI=8
 # - aurora-xart provides `aurora-xart reset-touchid`, which the loader names
 #   as the way to start Touch ID over.
 
-ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 SEP_COMMIT="9f762250c4edd43a7193955bfad346a1268cf93a"
 
 PYTHON_COMPAT=( python3_{12..14} )
@@ -119,14 +120,15 @@ src_install() {
 	# aurora-sep (alarm-aurora's package(), unchanged paths)
 	exeinto /usr/libexec
 	newexe "${sep}/load-driver" aurora-sep-load
-	doexe "${sep}"/{aurora-sep-ready,aurora-sep-greeter-fingerprint}
+	doexe "${sep}"/{aurora-sep-ready,aurora-sep-greeter-fingerprint,aurora-sep-identity-mirror}
 	newexe "${sep}/sensor-present" aurora-sep-sensor-present
 	exeinto /usr/libexec/aurora
 	doexe "${sep}"/{extract-mesa-calibration,touchid-setup-needed,touchid-pam}
 	dobin "${sep}"/{aurora-sep,aurora-touchid-setup}
 
 	for name in aurora-sep.service aurora-sep-ready.service aurora-sep.timer \
-		aurora-sep-greeter-fingerprint.service aurora-touchid-setup.service; do
+		aurora-sep-greeter-fingerprint.service aurora-touchid-setup.service \
+		aurora-sep-identity-mirror.service; do
 		sed -e 's|/usr/local/sbin/|/usr/libexec/|g' \
 			-e 's|^ExecStart=/usr/sbin/|ExecStart=/usr/bin/|' \
 			"${sep}/${name}" > "${T}/${name}" || die
@@ -203,6 +205,20 @@ pkg_postinst() {
 		systemctl --root="${ROOT:-/}" --preset-mode=enable-only preset \
 			aurora-sep.timer aurora-sep-host-state-repair.service >/dev/null 2>&1 ||
 			ewarn "Enable aurora-sep.timer and aurora-sep-host-state-repair.service"
+	fi
+
+	# As Arch's post_install and post_upgrade: bring aura Stage 2's copy of
+	# the SEP OS identity up to date before the next update-aura run, on a
+	# running system whose enclave driver is loaded.
+	local diag
+	if [[ -z ${ROOT} && -d /run/systemd/system ]]; then
+		for diag in /sys/bus/platform/devices/*.sep/diag/os_identity; do
+			[[ -f ${diag} ]] || continue
+			{ systemctl daemon-reload &&
+				systemctl start aurora-sep-identity-mirror.service ; } ||
+				ewarn "aurora-sep-identity-mirror.service failed; see its journal"
+			break
+		done
 	fi
 
 	elog "Touch ID needs this Mac's sensor calibration; aurora-touchid-setup.service"
