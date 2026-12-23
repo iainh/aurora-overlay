@@ -3,13 +3,19 @@
 
 EAPI=8
 
-# Aurora: ::gentoo's networkmanager-1.58.1-r3 plus alarm-aurora's iwd scan
-# patch (packages/networkmanager-aurora, 1.58.1-5 at ALARM_COMMIT). With the
-# iwd backend, an activation requested before iwd's first scan lists the
-# network, such as `nmcli connection up` right after boot or wake, fails at
-# once with "No reason given". The patch requests a scan and retries as soon
-# as iwd lists the network, or fails with SSID_NOT_FOUND after 15 seconds.
-ALARM_COMMIT="7d6326c4c22d692dbbe10d8ddaef242e5480ca63"
+# Aurora: ::gentoo's networkmanager-1.58.1-r3 plus alarm-aurora's DHCP and
+# iwd patches (packages/networkmanager-aurora, 1.58.1-7 at ALARM_COMMIT):
+# - 0002 and 0003, upstream's nm-1-58 fixes for CVE-2026-132787 (DHCPv4
+#   lease events before the lease is valid) and CVE-2026-135229 (DHCPv6
+#   use-after-free with DAD pending); drop them with 1.58.2.
+# - 0102: with the iwd backend, an activation requested before iwd's first
+#   scan lists the network, such as `nmcli connection up` right after boot
+#   or wake, fails at once with "No reason given". The patch requests a scan
+#   and retries as soon as iwd lists the network, or fails with
+#   SSID_NOT_FOUND after 15 seconds.
+# - 0103: one failed connect to a network iwd already knows is retried
+#   instead of being taken for a wrong password.
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 
 MY_PN="NetworkManager"
 PYTHON_COMPAT=( python3_{12..15} )
@@ -172,8 +178,12 @@ pkg_setup() {
 	fi
 }
 
+ALARM_PATCHES="${WORKDIR}/alarm-aurora-${ALARM_COMMIT}/packages/networkmanager-aurora"
 PATCHES=(
-	"${WORKDIR}"/alarm-aurora-${ALARM_COMMIT}/packages/networkmanager-aurora/0102-iwd-wait-for-the-first-scan-instead-of-failing-an-activation.patch
+	"${ALARM_PATCHES}"/0002-n-dhcp4-probe-only-raise-lease-events-once-the-lease-is-valid.patch
+	"${ALARM_PATCHES}"/0003-dhcp-fix-use-after-free-after-repeated-DHCPv6-leases-with-DAD-pending.patch
+	"${ALARM_PATCHES}"/0102-iwd-wait-for-the-first-scan-instead-of-failing-an-activation.patch
+	"${ALARM_PATCHES}"/0103-iwd-retry-a-known-network-after-a-failed-connect.patch
 )
 
 src_prepare() {
