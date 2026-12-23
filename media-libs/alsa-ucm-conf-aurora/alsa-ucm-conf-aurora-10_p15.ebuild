@@ -8,12 +8,14 @@ EAPI=8
 # Asahi's UCM profiles plus the J616s and J700 (MacBook Neo) cards and the
 # AOP microphone. cs42l84/HiFi-jack.conf parks the Speaker Playback Mux on
 # Secondary (alsa-ucm-conf-asahi#43), so a jack profile never routes headphone
-# playback to unprotected speakers. Replaces ::asahi's
+# playback to unprotected speakers. The macaudio and apple_dcp profiles find
+# their jack, speaker and display PCMs by front-end name (JackPCM.conf,
+# SpeakerPCM.conf) instead of fixed device numbers. Replaces ::asahi's
 # media-libs/alsa-ucm-conf-asahi, as Arch's conflicts=() does.
 #
-# PV: alsa-ucm-conf-asahi 10, _p alarm-aurora's pkgrel (10.aurora2-14).
+# PV: alsa-ucm-conf-asahi 10, _p alarm-aurora's pkgrel (10.aurora2-15).
 
-UCM_COMMIT="8a44b54f2c10495f3b123d741dfc54e75dfd950f"
+UCM_COMMIT="f2be3f4cffc2069a9416e00cb4ce574a5e0ec3f6"
 
 DESCRIPTION="Aurora ALSA UCM profiles for Apple Silicon Macs"
 HOMEPAGE="

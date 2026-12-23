@@ -5,10 +5,17 @@ EAPI=8
 
 # Aurora's asahi-audio fork (aurora-silicon/asahi-audio at AUDIO_COMMIT, the
 # aurora-audio pin in alarm-aurora's sources.json), packaged as alarm-aurora's
-# aurora-audio 4.1.aurora2-29: the built-in microphone DSP graphs, headphone
+# aurora-audio 4.1.aurora2-36: the built-in microphone DSP graphs, headphone
 # jack and card routing rules, period-interrupt scheduling for the speaker PCMs
-# (99-aurora-speaker-irq.conf), PipeWire's graph quantum capped at 1024 frames
-# (90-aurora-max-quantum.conf), and aurora-speaker-stack.
+# and the MCA, J616, J813 and J873 headphone jacks (99-aurora-speaker-irq.conf),
+# PipeWire's graph quantum capped at 1024 frames (90-aurora-max-quantum.conf),
+# and aurora-speaker-stack.
+#
+# The raw speaker PCM (the speaker card's PCM 1) is never a default sink or a
+# stream's fallback target (aurora-raw-speakers.lua), so before speakerguardd
+# v2 owns the speakers nothing plays to them unprotected at 100 %. The jack and
+# the speaker sinks start at 50 % on the desktop's cubic scale
+# (device.routes.default-sink-volume and aurora-speaker-default.lua).
 #
 # Speakers: Aurora's 0001-install-no-speaker-graphs.patch installs no Asahi
 # speaker graph, speaker FIR or raw speaker volume lock for any Mac.
@@ -25,8 +32,8 @@ EAPI=8
 #
 # PV: asahi-audio 4.1, _p alarm-aurora's pkgrel.
 
-AUDIO_COMMIT="5c213d0323b8fdc298e44f91ca46b512ec4a7b1d"
-ALARM_COMMIT="262ab47f0cc5e0d9d40d1159b2cc2a973d2cd357"
+AUDIO_COMMIT="d7bc2c239e20653d3dbcace1bc18f805ee044104"
+ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
 PYTHON_COMPAT=( python3_{12..14} )
 
 inherit python-single-r1
@@ -80,14 +87,22 @@ src_install() {
 	if [[ -n $(find "${ED}"/usr/share/asahi-audio \( -name 'graph*.json' -o -name '*.wav' \) -print) ]]; then
 		die "a speaker graph or speaker FIR is installed"
 	fi
-	if grep -Eq 'graph[^"/]*\.json|RawSpeakers|asahi-lock-volume' \
-		"${ED}"/usr/share/wireplumber/wireplumber.conf.d/99-asahi.conf; then
+	# Its comments name RawSpeakers and asahi-lock-volume.lua; only rules count.
+	local wp="${ED}"/usr/share/wireplumber/wireplumber.conf.d/99-asahi.conf
+	if grep -Ev '^[[:space:]]*#' "${wp}" |
+		grep -Eq 'graph[^"/]*\.json|RawSpeakers|asahi-lock-volume'; then
 		die "99-asahi.conf still creates or locks a speaker path"
 	fi
 	# asahi-audio#57: never restore a stored "off" profile on the Mac cards.
-	grep -qF 'session.dont-restore-off-profile = true' \
-		"${ED}"/usr/share/wireplumber/wireplumber.conf.d/99-asahi.conf ||
+	grep -qF 'session.dont-restore-off-profile = true' "${wp}" ||
 		die "99-asahi.conf lacks the jack fix (asahi-audio#57)"
+	# The raw speaker PCM is never a default; sinks start at 50 %.
+	local f
+	for f in default-nodes/aurora-raw-speakers.lua node/aurora-speaker-default.lua; do
+		[[ -s ${ED}/usr/share/wireplumber/scripts/${f} ]] || die "${f} is not installed"
+	done
+	grep -qF 'device.routes.default-sink-volume = 0.125' "${wp}" ||
+		die "99-asahi.conf lacks the 50 % default sink volume"
 
 	insinto /usr/share/wireplumber/wireplumber.conf.d
 	doins "${ALARM}"/99-aurora-speaker-irq.conf
