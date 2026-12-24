@@ -10,7 +10,7 @@ EAPI=8
 # C structure storage. Keep in step with tools/aurora-bindgen/sources.json.
 
 # aurora-silicon/linux commit the patches come from
-AURORA_COMMIT="ecade607cd56e743f4e6bb733fad46c7d9b37754"
+AURORA_COMMIT="1ce5def3908e21552866975449f133e45f7e7183"
 
 CRATES=" "
 inherit rust-toolchain cargo

@@ -37,7 +37,7 @@ PYTHON_COMPAT=( python3_{12..14} )
 
 inherit cargo python-any-r1
 
-# 1.0.0_beta23_p1 -> 1.0.0b23.1
+# 1.0.0_beta23_p2 -> 1.0.0b23.2
 MY_PV=${PV/_beta/b}
 MY_PV=${MY_PV/_p/.}
 

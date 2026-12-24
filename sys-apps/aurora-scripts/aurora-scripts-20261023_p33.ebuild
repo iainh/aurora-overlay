@@ -21,10 +21,10 @@ EAPI=8
 # PV: asahi-scripts tag, _p alarm-aurora's update-aura pkgrel.
 
 ASAHI_SCRIPTS_PV=${PV%_p*}
-ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
+ALARM_COMMIT="70498a3386a15dd04747a85aa72237ff85657368"
 DEBIAN_COMMIT="a72623f0e3c70b407d5680339b375dc33d3d9e24"
 # aurora-silicon/aurora-platform (alarm-aurora's aurora-firstboot pin)
-PLATFORM_COMMIT="3ef4cd0df1703c17966f24f92a19431f85c492e9"
+PLATFORM_COMMIT="230e393eb5855a1ab0a426e3ebe236a9d977087c"
 
 PYTHON_COMPAT=( python3_{12..14} )
 
