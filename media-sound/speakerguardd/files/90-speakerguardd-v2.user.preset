@@ -2,3 +2,5 @@
 # (alarm-aurora ships these enabled). Both do nothing for any other user.
 enable speakerguardd-v2-graph.service
 enable speakerguardd-v2-session.service
+# Holds the first desktop up to 30 s while first-boot speaker setup runs.
+enable speakerguardd-v2-ready.service

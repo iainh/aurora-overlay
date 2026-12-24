@@ -5,7 +5,7 @@ EAPI=8
 
 # speakerguardd 1.0 (speakerguardd v2), Aurora's in-graph speaker protection
 # and the only program that takes the kernel's speaker interlock. Packaged as
-# alarm-aurora's speakerguardd-v2 (1.0.0alpha.2-44, the speakerguardd-v2 pin in
+# alarm-aurora's speakerguardd-v2 (1.0.0alpha.2-48, the speakerguardd-v2 pin in
 # sources.json): the sgv2-core, sgv2-lv2, sgv2-supervisor and
 # aurora-speaker-tuning crates, upstream's units renamed to speakerguardd-v2*
 # (the names aurora-speaker-stack and aurora-speaker-upgrade use), and the
@@ -22,7 +22,7 @@ EAPI=8
 #
 # PV: speakerguardd 1.0.0-alpha.2, _p alarm-aurora's pkgrel (a later main commit).
 
-SGD_COMMIT="df588214db03b80352a68f583dd4e88cff57d99e"
+SGD_COMMIT="2be6c1831cd503a1f8ff9d3e816c35935c02aeaa"
 
 CRATES="
 	adler2@2.0.1
@@ -150,7 +150,11 @@ src_prepare() {
 		grep -Eq '^After=.*\bspeakerguardd-v2-provision\.service\b' speakerguardd-v2-mic.service &&
 		! grep -q '^ExecCondition=' speakerguardd-v2-mic.service ||
 		die "speakerguardd-v2-mic.service must follow provisioning and carry no speaker gate"
-	if grep -n 'speakersafetyd\|/usr/bin/\|libexec/speakerguardd/\|=speakerguardd\.service' ./*; then
+	# While first-boot speaker setup runs, the first desktop waits for it (speakerguardd#498).
+	grep -q "^ExecStart=${lx}/speakerguardd-provision wait-ready --timeout 30$" speakerguardd-v2-ready.service &&
+		grep -q '^WantedBy=graphical-session-pre.target$' speakerguardd-v2-ready.service ||
+		die "speakerguardd-v2-ready.service: unexpected ExecStart or WantedBy"
+	if grep -rn 'speakersafetyd\|/usr/bin/\|libexec/speakerguardd/\|=speakerguardd\.service' .; then
 		die "a unit still names another daemon or an unmoved path"
 	fi
 }
@@ -203,7 +207,17 @@ src_install() {
 	local sd="${WORKDIR}"/units
 	systemd_dounit "${sd}"/speakerguardd-v2{,-provision,-selfcheck,-switchtest,-seat,-sleep,-mic}.service
 	systemd_dounit "${sd}"/speakerguardd-v2-seat.path
-	systemd_douserunit "${sd}"/speakerguardd-v2-{session,graph}.service
+	systemd_douserunit "${sd}"/speakerguardd-v2-{session,graph,ready}.service
+	# Real-time limits for the user manager and the audio units, so PipeWire,
+	# WirePlumber and the session helper take real-time priority themselves
+	# instead of asking rtkit, whose request limit login can exhaust.
+	insinto /usr/lib/systemd/system/user@.service.d
+	doins "${sd}"/user@.service.d/50-speakerguardd-rt.conf
+	local u
+	for u in pipewire wireplumber; do
+		insinto /usr/lib/systemd/user/${u}.service.d
+		doins "${sd}"/${u}.service.d/50-speakerguardd-rt.conf
+	done
 	insinto /usr/lib/systemd/system-preset
 	newins "${FILESDIR}"/90-speakerguardd-v2.system.preset 90-speakerguardd-v2.preset
 	insinto /usr/lib/systemd/user-preset
@@ -222,17 +236,26 @@ pkg_postinst() {
 			speakerguardd-v2-sleep.service speakerguardd-v2-mic.service >/dev/null 2>&1 ||
 			ewarn "Enable speakerguardd-v2.service, speakerguardd-v2-seat.path, speakerguardd-v2-sleep.service and speakerguardd-v2-mic.service"
 		systemctl --root="${ROOT:-/}" --global --preset-mode=enable-only preset \
-			speakerguardd-v2-graph.service speakerguardd-v2-session.service >/dev/null 2>&1 ||
-			ewarn "Run: systemctl --global enable speakerguardd-v2-graph.service speakerguardd-v2-session.service"
+			speakerguardd-v2-graph.service speakerguardd-v2-session.service \
+			speakerguardd-v2-ready.service >/dev/null 2>&1 ||
+			ewarn "Run: systemctl --global enable speakerguardd-v2-graph.service speakerguardd-v2-session.service speakerguardd-v2-ready.service"
 	fi
-	# The microphone unit is new in 1.0.0_alpha2_p27, and aurora-audio's
-	# migration does not preset it.
+	# The microphone unit is new in 1.0.0_alpha2_p27 and the ready unit in
+	# 1.0.0_alpha2_p48; aurora-audio's migration presets neither.
 	local v
 	for v in ${REPLACING_VERSIONS}; do
 		if ver_test "${v}" -lt 1.0.0_alpha2_p27; then
 			systemctl --root="${ROOT:-/}" --preset-mode=enable-only preset \
 				speakerguardd-v2-mic.service >/dev/null 2>&1 ||
 				ewarn "Enable speakerguardd-v2-mic.service"
+			break
+		fi
+	done
+	for v in ${REPLACING_VERSIONS}; do
+		if ver_test "${v}" -lt 1.0.0_alpha2_p48; then
+			systemctl --root="${ROOT:-/}" --global --preset-mode=enable-only preset \
+				speakerguardd-v2-ready.service >/dev/null 2>&1 ||
+				ewarn "Run: systemctl --global enable speakerguardd-v2-ready.service"
 			break
 		fi
 	done

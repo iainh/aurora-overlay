@@ -1,0 +1,20 @@
+Keep the upgrade tests off the host's speakerguardd.conf
+
+FirstBootNoSeatRetry's run_upgrade() points PROVISION_CONF into its
+temporary directory but leaves V2_CONF at /etc/speakerguardd. On a Mac
+whose speakers already run on speakerguardd v2, read_v2_user() then
+returns the real seat user, the test sees seat0 move to its fake user
+and provisions a third time, and
+test_login_race_between_provision_and_marker_reconciles_and_switches
+fails. Point V2_CONF into the temporary directory too.
+
+--- a/tests/test_upgrade.py
++++ b/tests/test_upgrade.py
+@@ -1013,6 +1013,7 @@
+                 (up, "acquire_waiting", fake_acquire),
+                 (up, "same_speaker_card", lambda m, c, i: None),
+                 (up, "PROVISION_CONF", pconf),
++                (up, "V2_CONF", os.path.join(d, "etc", "speakerguardd.conf")),
+                 (up, "tool", lambda name: "/usr/libexec/speakerguardd/" + name),
+                 (up, "older_stop", lambda: None),
+                 (up, "session_stop", lambda: None),
