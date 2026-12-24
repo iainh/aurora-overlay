@@ -3,7 +3,7 @@
 
 EAPI=8
 
-# alarm-aurora's aurora-proton 11.9-13: replacements for GE-Proton11-9's
+# alarm-aurora's aurora-proton 11.9-19: replacements for GE-Proton11-9's
 # native ARM64 build, which `steam` (games-util/aurora-steam-native) applies to
 # a per-user copy of GE's release on its first start:
 #   ntdll.so, ntdll.dll       the Unix and ARM64X halves of ntdll, built as a
@@ -28,15 +28,15 @@ EAPI=8
 #
 # Aurora's vkd3d-proton needs Mesa with aurora-silicon/mesa#2922 (#2930 on
 # rtb-1) for D3D12 games that use rasterizer ordered views; Mesa
-# 27.0.0_pre20261222 has it. Vulkan games such as Red Dead Redemption 2 do
+# 27.0.0_pre20261223 has it. Vulkan games such as Red Dead Redemption 2 do
 # not use vkd3d-proton.
 
-ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
+ALARM_COMMIT="70498a3386a15dd04747a85aa72237ff85657368"
 GE_VERSION="11-9"
 GE_COMMIT="01bfbf67b35418fdd705f2be09e0bfb43eece24b"
 WINE_COMMIT="981e2f0b9007fd70a6e0ed6119cb18f4164e26f9"
 STAGING_COMMIT="6cc805ea57132eeaf44764e9213823c9b8d0d300"
-FEX_COMMIT="c6eaff90bd3f02610b567db7e9c9790c40300ad3"
+FEX_COMMIT="aa9bc3c5009a4b69dda18cac7a321c9ff74aba97"
 VKD3D_COMMIT="bfdb811c6d7ccd8c6151f19532654b063a6631f2"
 DXVK_COMMIT="71ec7b5be6c517db39bcca4d38f38a63f6ddbc56"
 # Aurora's Wine, DXVK and vkd3d-proton patches, the ntdll verifier and the
@@ -44,7 +44,7 @@ DXVK_COMMIT="71ec7b5be6c517db39bcca4d38f38a63f6ddbc56"
 STEAM_NATIVE_COMMIT="44e93652cd067c9ba32f9c7c5479eaf88146ebf5"
 # Newer steam-native trees lack the GE-Proton11-9 fast-wake patch and
 # verifier, so only the yield backoff and its tests come from this one.
-YIELD_COMMIT="048670c2edc9e220a12d503079c1d89843ef4973"
+YIELD_COMMIT="2d597774ebbc07173ffeb28d6cefa33bab3654f1"
 VULKAN_DOCS="v1.4.357"
 LLVM_MINGW="20261117"
 LLVM_MINGW_ARCHIVE="llvm-mingw-${LLVM_MINGW}-ucrt-ubuntu-22.04-aarch64.tar.xz"
