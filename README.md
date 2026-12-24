@@ -13,7 +13,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-boot/u-boot-aurora` | Aurora's U-Boot (`aurora-wip`). |
 | `sys-apps/aurora-scripts` | Aurora's trial-then-commit `update-aura` (`update-m1n1` links to it), its systemd commit and guard units, the dracut modules (vendor firmware, USB4, display, early KMS, peripherals), `aurora-harden-grub`, installkernel hooks and a login reminder when the boot stub, Stage 1 or Stage 2 needs an upgrade. |
 | `sys-boot/aurora-stub-tools` | `aurora-stub`, `apfuse` and `aurora-upgrade`: upgrade the Mac's Aurora boot stub and Stage 1 from Linux (beta channel keys). Needs `sys-apps/aurora-bless[bless,nvram]`. |
-| `media-libs/mesa`, `dev-util/mesa_clc` (`27.0.0_pre20261222`) | Aurora's Mesa fork (Gallium and Vulkan Honeykrisp drivers, named aurora), pinned to match the kernel's DRM UAPI. |
+| `media-libs/mesa`, `dev-util/mesa_clc` (`27.0.0_pre20261223`) | Aurora's Mesa fork (Gallium and Vulkan Honeykrisp drivers, named aurora), pinned to match the kernel's DRM UAPI. |
 | `media-video/pipewire` (`-r100`) | PipeWire 1.6.12 with Aurora's 19 patches (`pipewire-speaker-graph` level 3). |
 | `media-sound/speakerguardd` | speakerguardd v2: speaker protection as LV2 plugins in PipeWire's filter graph. |
 | `media-libs/aurora-audio`, `alsa-ucm-conf-aurora`, `bankstown-lv2`, `triforce-lv2`, `lsp-plugins` (`-r100`) | Aurora's audio configuration (microphones; no speaker graphs), UCM profiles and DSP plugins. |
