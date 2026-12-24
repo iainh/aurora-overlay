@@ -3,7 +3,7 @@
 
 EAPI=8
 
-# The hardware and boot settings from alarm-aurora's aurora-system-fixes 1-32, plus
+# The hardware and boot settings from alarm-aurora's aurora-system-fixes 1-34, plus
 # Bluetooth enabled by preset, as Aurora's images enable it:
 #   aurora-power-defaults.service  PCIe ASPM L1 substates and no realtime
 #                                  utilization floor (sched_util_clamp_min_rt_default=0)
@@ -21,13 +21,16 @@ EAPI=8
 #   90-aurora-mount-ratelimit,     no 1 s early-boot stalls on systemd's mount
 #   50-aurora-eager-mount          rate limit and the binfmt_misc automount
 #   90-aurora-shutdown-timeouts    15 s (system) and 10 s (user) stop timeouts
+#   zram-generator.conf            compressed swap in RAM, sized as on Fedora (all
+#                                  of RAM, at most 8 GiB), from the lowest-priority
+#                                  path so /etc/systemd/zram-generator.conf wins
 # Its desktop-specific drop-ins (GNOME, malcontent, drkonqi, oomd, Wake for
 # network) and aurora-install-keys, which remakes keys baked into Aurora's
 # images, are left out.
 #
 # PV: alarm-aurora's pkgver 1, _p its pkgrel.
 
-ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
+ALARM_COMMIT="70498a3386a15dd04747a85aa72237ff85657368"
 
 inherit systemd tmpfiles udev
 
@@ -46,6 +49,7 @@ KEYWORDS="~arm64"
 RDEPEND="
 	net-wireless/bluez
 	sys-apps/systemd
+	sys-apps/zram-generator
 	sys-process/procps
 "
 
@@ -66,6 +70,8 @@ src_install() {
 	newins 90-aurora-user-shutdown-timeouts.conf 90-aurora-shutdown-timeouts.conf
 	insinto /usr/lib/systemd/system/systemd-binfmt.service.d
 	newins binfmt-eager-mount.conf 50-aurora-eager-mount.conf
+	insinto /usr/lib/systemd
+	doins zram-generator.conf
 
 	udev_dorules 63-aurora-wake-usb-hid.rules 64-aurora-trackpad-clicks.rules \
 		66-aurora-ddc-i2c.rules 70-aurora-accel.rules
@@ -100,6 +106,16 @@ pkg_postinst() {
 		elog "To keep the trackpad's own click, create an empty"
 		elog "  /etc/udev/rules.d/64-aurora-trackpad-clicks.rules"
 	fi
+
+	local v
+	for v in ${REPLACING_VERSIONS:-0}; do
+		if ver_test "${v}" -lt 1_p34; then
+			elog "zram swap starts at the next boot. An empty"
+			elog "  /etc/systemd/zram-generator.conf"
+			elog "turns it off."
+			break
+		fi
+	done
 }
 
 pkg_postrm() {
