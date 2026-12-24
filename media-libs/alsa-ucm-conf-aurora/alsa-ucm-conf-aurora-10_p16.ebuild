@@ -13,9 +13,9 @@ EAPI=8
 # SpeakerPCM.conf) instead of fixed device numbers. Replaces ::asahi's
 # media-libs/alsa-ucm-conf-asahi, as Arch's conflicts=() does.
 #
-# PV: alsa-ucm-conf-asahi 10, _p alarm-aurora's pkgrel (10.aurora2-15).
+# PV: alsa-ucm-conf-asahi 10, _p alarm-aurora's pkgrel (10.aurora2-16).
 
-UCM_COMMIT="f2be3f4cffc2069a9416e00cb4ce574a5e0ec3f6"
+UCM_COMMIT="b1584eef19460f94f270f11e1302ca99cadba7e8"
 
 DESCRIPTION="Aurora ALSA UCM profiles for Apple Silicon Macs"
 HOMEPAGE="

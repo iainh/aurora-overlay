@@ -5,7 +5,7 @@ EAPI=8
 
 # Aurora's asahi-audio fork (aurora-silicon/asahi-audio at AUDIO_COMMIT, the
 # aurora-audio pin in alarm-aurora's sources.json), packaged as alarm-aurora's
-# aurora-audio 4.1.aurora2-36: the built-in microphone DSP graphs, headphone
+# aurora-audio 4.1.aurora2-37: the built-in microphone DSP graphs, headphone
 # jack and card routing rules, period-interrupt scheduling for the speaker PCMs
 # and the MCA, J616, J813 and J873 headphone jacks (99-aurora-speaker-irq.conf),
 # PipeWire's graph quantum capped at 1024 frames (90-aurora-max-quantum.conf),
@@ -32,8 +32,8 @@ EAPI=8
 #
 # PV: asahi-audio 4.1, _p alarm-aurora's pkgrel.
 
-AUDIO_COMMIT="d7bc2c239e20653d3dbcace1bc18f805ee044104"
-ALARM_COMMIT="be012da2ee6d1a734b73100db87d07a0ed69a33e"
+AUDIO_COMMIT="7539339d63775dad4ef89108244961bd386d8e6d"
+ALARM_COMMIT="70498a3386a15dd04747a85aa72237ff85657368"
 PYTHON_COMPAT=( python3_{12..14} )
 
 inherit python-single-r1
