@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>iain@spiralpoint.org</email>
+		<name>Iain H</name>
+	</maintainer>
+	<longdescription>
+		The parts of Aurora's shared platform code that an installation made by the native Aurora installer needs: root encryption and unlocking in the initramfs, first-boot owner setup, and the CPU power budget for each power profile.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-platform</remote-id>
+	</upstream>
+</pkgmetadata>

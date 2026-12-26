@@ -11,6 +11,7 @@
 	<use>
 		<flag name="audio">Install speakerguardd v2 and Aurora's PipeWire and speaker configuration</flag>
 		<flag name="bless">Install <pkg>sys-apps/aurora-bless</pkg> to choose the startup disk from Linux</flag>
+		<flag name="firstboot">Install <pkg>sys-apps/aurora-platform</pkg>, which a system installed from an Aurora installer image needs</flag>
 		<flag name="mesa">Install Aurora's Mesa, matched to the kernel's GPU interface</flag>
 		<flag name="touchid">Install the Secure Enclave userspace and Touch ID support</flag>
 		<flag name="upower">Install Aurora's UPower with charge limit support</flag>

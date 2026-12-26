@@ -12,6 +12,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `sys-boot/aura` | Aurora's m1n1 fork: the ESP Stage 2 build, the monitor-free marker, and the published Stage 1 binaries for installer images. |
 | `sys-boot/u-boot-aurora` | Aurora's U-Boot (`aurora-wip`). |
 | `sys-apps/aurora-scripts` | Aurora's trial-then-commit `update-aura` (`update-m1n1` links to it), its systemd commit and guard units, the dracut modules (vendor firmware, USB4, display, early KMS, peripherals), `aurora-harden-grub`, installkernel hooks and a login reminder when the boot stub, Stage 1 or Stage 2 needs an upgrade. |
+| `sys-apps/aurora-platform` | Root encryption, first-boot owner setup and the CPU power budget, for systems the native Aurora installer installed. |
 | `sys-boot/aurora-stub-tools` | `aurora-stub`, `apfuse` and `aurora-upgrade`: upgrade the Mac's Aurora boot stub and Stage 1 from Linux (beta channel keys). Needs `sys-apps/aurora-bless[bless,nvram]`. |
 | `media-libs/mesa`, `dev-util/mesa_clc` (`27.0.0_pre20261223`) | Aurora's Mesa fork (Gallium and Vulkan Honeykrisp drivers, named aurora), pinned to match the kernel's DRM UAPI. |
 | `media-video/pipewire` (`-r100`) | PipeWire 1.6.12 with Aurora's 19 patches (`pipewire-speaker-graph` level 3). |
@@ -29,7 +30,7 @@ It packages the boot chain with the same pins as Aurora's Arch Linux ARM Testing
 | `games-util/aurora-steam-native` | `steam` and `aurora-play`: Valve's native ARM64 client, installed per user on the first start and run in a 4K page process tree, with Vulkan shader pre-caching on Borealis and Remote Play H.264 through FFmpeg and VA-API. Needs Mesa with `VIDEO_CARDS=zink` for its browser. |
 | `games-util/aurora-gamemode` (`0.1.13_p21`) | Aurora's `/etc/gamemode.ini`: games run on the P cores with `schedutil` kept. `aurora-steam-native[gamemode]` pulls it in. |
 | `app-emulation/aurora-proton` (`11.9_p19`) | Aurora Proton: GE-Proton11-9 (aarch64) with Aurora's rebuilt ntdll pair, win32u and winepulse, its FEX Wine libraries for x86 Windows games, and ARM64X DXVK and vkd3d-proton with Aurora's patches. `steam` prepares it per user on its next start. |
-| `sys-apps/aurora-meta` | The boot chain, GRUB, linux-firmware, aurora-system-fixes and hardware video; USE `+mesa +audio +upower bless touchid` for the rest. |
+| `sys-apps/aurora-meta` | The boot chain, GRUB, linux-firmware, aurora-system-fixes and hardware video; USE `+mesa +audio +upower bless firstboot touchid` for the rest. |
 
 Requirements: a merged-usr systemd profile (`default/linux/arm64/23.0/.../systemd`), `ACCEPT_KEYWORDS="~arm64"`, Rust (`dev-lang/rust-bin` is enough) with USE `rust-src rustfmt` for the kernel and `RUST_SYSROOTS="aarch64_unknown_none"` in `make.conf`, which provides the `aarch64-unknown-none-softfloat` std aura is built for, and installkernel with `dracut grub`. The [gentoo-aurora](https://github.com/iainh/gentoo-aurora) repository has the Portage configuration and the install procedure.
 
