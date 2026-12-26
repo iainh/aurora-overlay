@@ -3,8 +3,10 @@
 
 EAPI=8
 
-# Aurora's fork of m1n1. This package builds the ESP Stage 2 only; Stage 1 is
-# enrolled once by the Aurora installer and never changes on a package update.
+# Aurora's fork of m1n1. This package builds the ESP Stage 2. Stage 1 is
+# enrolled once by the Aurora installer and never changes on a package update;
+# the published release's binaries are installed as they are, for installer
+# images (aurora-platform's finalize-image), so they match its signed digests.
 # Pinned with sys-kernel/aurora-kernel (alarm-aurora sources.json).
 
 CRATES="
@@ -40,11 +42,14 @@ inherit cargo python-any-r1
 # 1.0.0_beta23_p2 -> 1.0.0b23.2
 MY_PV=${PV/_beta/b}
 MY_PV=${MY_PV/_p/.}
+# The Stage 1 release (alarm-aurora sources.json, aura-stage1-release).
+STAGE1_PV="1.0.0b23"
 
 DESCRIPTION="Aurora Silicon bootloader for Apple Silicon Macs (m1n1 fork)"
 HOMEPAGE="https://github.com/aurora-silicon/aura"
 SRC_URI="
 	https://github.com/aurora-silicon/aura/archive/refs/tags/v${MY_PV}.tar.gz -> ${P}.tar.gz
+	https://github.com/aurora-silicon/aura/releases/download/v${STAGE1_PV}/aura-${STAGE1_PV}-stage1.zip
 	${CARGO_CRATE_URIS}
 "
 S="${WORKDIR}/${PN}-${MY_PV}"
@@ -58,6 +63,7 @@ RESTRICT="strip"
 
 BDEPEND="
 	${PYTHON_DEPS}
+	app-arch/unzip
 	llvm-core/clang
 	llvm-core/lld
 	llvm-core/llvm
@@ -69,7 +75,7 @@ RDEPEND="
 	>=sys-boot/u-boot-aurora-2026.07_p15
 "
 
-QA_PREBUILT="usr/lib/aurora-boot/aura.bin"
+QA_PREBUILT="usr/lib/aurora-boot/aura.bin usr/share/aura/stage1/*"
 
 pkg_setup() {
 	python-any-r1_pkg_setup
@@ -112,6 +118,11 @@ src_install() {
 
 	insinto /usr/share/aura
 	newins - monitor-free < /dev/null
+	# The release zip unpacks straight into WORKDIR. The installer starts M4
+	# and later Macs with the Mach-O form.
+	insinto /usr/share/aura/stage1
+	newins "${WORKDIR}/aura.bin" aura-raw.bin
+	doins "${WORKDIR}/aura-boot.macho"
 
 	dodoc README.md
 }

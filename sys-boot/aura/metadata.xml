@@ -6,7 +6,7 @@
 		<name>Iain H</name>
 	</maintainer>
 	<longdescription>
-		Aurora's fork of the m1n1 bootloader. Installs the ESP Stage 2 build as /usr/lib/aurora-boot/aura.bin and the monitor-free marker, so update-aura writes boot-ctxr.bin on M3 and later Macs.
+		Aurora's fork of the m1n1 bootloader. Installs the ESP Stage 2 build as /usr/lib/aurora-boot/aura.bin and the monitor-free marker, so update-aura writes boot-ctxr.bin on M3 and later Macs, and the published Stage 1 binaries that installer images carry.
 	</longdescription>
 	<upstream>
 		<remote-id type="github">aurora-silicon/aura</remote-id>
