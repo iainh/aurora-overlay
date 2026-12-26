@@ -1,0 +1,3 @@
+# For systems installed from an Aurora installer image (gentoo-aurora
+# scripts/build-image).
+arm64	aurora/minimal	dev

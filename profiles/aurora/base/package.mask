@@ -1,0 +1,24 @@
+# The Aurora kernel is the only kernel that boots on an M4 (CTXR window,
+# t6040 device trees). Keep every other distribution kernel out.
+sys-kernel/gentoo-kernel
+sys-kernel/gentoo-kernel-bin
+virtual/dist-kernel::gentoo
+
+# aurora-kernel needs bindgen with its layout repairs (::aurora -r100).
+dev-util/bindgen::gentoo
+
+# Aurora forks of ::gentoo packages. A newer ::gentoo version must never
+# replace them.
+# Mesa must match the Aurora kernel's DRM UAPI.
+media-libs/mesa::gentoo
+dev-util/mesa_clc::gentoo
+# speakerguardd v2 needs Aurora's PipeWire patches (pipewire-speaker-graph).
+media-video/pipewire::gentoo
+media-libs/lsp-plugins::gentoo
+media-sound/alsa-utils::gentoo
+sys-power/upower::gentoo
+# Aurora's iwd patches.
+net-misc/networkmanager::gentoo
+# Secure Enclave Touch ID.
+sys-auth/libfprint::gentoo
+sys-auth/fprintd::gentoo

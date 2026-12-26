@@ -47,6 +47,8 @@ priority = 100
 
 The forks of ::gentoo packages (mesa, mesa_clc, pipewire, lsp-plugins, alsa-utils, upower, networkmanager, libfprint, fprintd) need the ::gentoo copies masked; gentoo-aurora's `portage/package.mask/aurora` does that.
 
+The `aurora/minimal` profile (`profiles/aurora`) carries those masks, keywords and USE flags itself. gentoo-aurora's installer image uses it. Portage takes no wildcards in a profile, so a new package also needs a line in `profiles/aurora/base/package.accept_keywords`.
+
 Not packaged: Aurora's desktop forks (kwin, mutter, iwd, plymouth and others), its NetworkManager Wake-on-LAN patch, camera-denoise, kbd-light, and FEX outside Proton (`fex-emu`, for x86 Linux programs and Steam's x86 Linux games), with its guest Mesa.
 
 ## Status

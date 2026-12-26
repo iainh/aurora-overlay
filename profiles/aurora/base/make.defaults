@@ -1,0 +1,10 @@
+# Shared by every aurora profile, on top of Gentoo's arm64 23.0 systemd profile.
+
+# Aurora's Mesa: Gallium asahi and Vulkan Honeykrisp for the Apple GPU, and
+# zink, which Steam's embedded browser renders through.
+VIDEO_CARDS="asahi zink"
+
+# aura (sys-boot/aura) needs Rust's aarch64-unknown-none-softfloat std.
+RUST_SYSROOTS="aarch64_unknown_none"
+
+GRUB_PLATFORMS="efi-64"

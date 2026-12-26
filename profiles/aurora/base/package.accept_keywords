@@ -1,0 +1,44 @@
+# The overlay is ~arm64 only, and Portage takes no wildcards in a profile:
+# list every package here. Gentoo's own packages stay stable, so its binary
+# package host covers most of them.
+app-arch/lzfse ~arm64
+app-emulation/aurora-proton ~arm64
+dev-util/bindgen ~arm64
+dev-util/mesa_clc ~arm64
+games-util/aurora-gamemode ~arm64
+games-util/aurora-steam-native ~arm64
+media-libs/alsa-ucm-conf-aurora ~arm64
+media-libs/aurora-audio ~arm64
+media-libs/bankstown-lv2 ~arm64
+media-libs/libva-v4l2-request-avd ~arm64
+media-libs/lsp-plugins ~arm64
+media-libs/mesa ~arm64
+media-libs/triforce-lv2 ~arm64
+media-sound/alsa-utils ~arm64
+media-sound/speakerguardd ~arm64
+media-video/pipewire ~arm64
+net-misc/networkmanager ~arm64
+sys-apps/aurora-bless ~arm64
+sys-apps/aurora-meta ~arm64
+sys-apps/aurora-platform ~arm64
+sys-apps/aurora-scripts ~arm64
+sys-apps/aurora-sep ~arm64
+sys-apps/aurora-speaker-upgrade ~arm64
+sys-apps/aurora-system-fixes ~arm64
+sys-apps/aurora-touchid-rearm ~arm64
+sys-apps/aurora-userpages ~arm64
+sys-apps/aurora-xart ~arm64
+sys-auth/aurora-fido ~arm64
+sys-auth/fprintd ~arm64
+sys-auth/libfprint ~arm64
+sys-boot/aura ~arm64
+sys-boot/aurora-stub-tools ~arm64
+sys-boot/u-boot-aurora ~arm64
+sys-firmware/avd-fw ~arm64
+sys-kernel/aurora-kernel ~arm64
+sys-power/upower ~arm64
+virtual/dist-kernel ~arm64
+
+# Gentoo packages the images need that are ~arm64 only.
+sys-apps/bolt ~arm64
+sys-apps/zram-generator ~arm64
